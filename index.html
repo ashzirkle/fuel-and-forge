@@ -122,7 +122,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .sync-pill {
@@ -136,6 +136,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      cursor: pointer;
     }
 
     .dot {
@@ -500,13 +501,6 @@
       transform: scale(0.99);
     }
 
-    .check-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: #10b981;
-      flex-shrink: 0;
-    }
-
     .stat-tile {
       background: var(--bg-muted);
       border-radius: 15px;
@@ -695,17 +689,6 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: inline-block;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -720,10 +703,11 @@
         </div>
       </div>
       <div class="header-actions">
-        <div class="sync-pill" id="syncBadge">
+        <button type="button" class="sync-pill" id="syncBadge" title="Tap to pull latest data from Google Sheet">
           <span class="dot" id="syncDot"></span>
           <span id="syncText">Local Mode</span>
-        </div>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        </button>
         <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -743,7 +727,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">Daily Calorie &amp; Macro Budget</div>
-              <div class="card-subtitle" id="calTargetSub">Strict daily intake target (exercise separate)</div>
+              <div class="card-subtitle" id="calTargetSub">Persistent daily goal (tap badge to update)</div>
             </div>
             <button class="inline-goal-pill" id="toggleCalOverrideBtn" title="Tap to change your active calorie target">
               <span id="targetBadge">2,500 kcal</span>
@@ -1230,31 +1214,8 @@
         <div style="background:var(--bg-muted);padding:10px 12px;border-radius:14px;">
           <strong>2. Add These 3 Actions:</strong><br/>
           • <strong>Base64 Encode</strong> <code>Shortcut Input</code> (Line Breaks: <em>None</em>)<br/>
-          • <strong>Get Contents of URL</strong> → Paste your Apps Script URL below, set Method to <code>POST</code>, Request Body to <code>JSON</code> with keys: <code>type</code> = <code>fitdays_image</code> and <code>imageBase64</code> = <em>Base64 Encoded</em><br/>
+          • <strong>Get Contents of URL</strong> → Paste your Apps Script URL, set Method to <code>POST</code>, Request Body to <code>JSON</code> with keys: <code>type</code> = <code>fitdays_image</code> and <code>imageBase64</code> = <em>Base64 Encoded</em><br/>
           • <strong>Open URLs</strong> → <code>[Your App URL]#fitdays_sync=1</code> (auto-refreshes your Body tab!)
-        </div>
-
-        <div style="background:var(--bg-muted);padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:11px;">Apps Script Handler (Add to Code.gs)</strong>
-            <button type="button" class="btn btn-primary btn-sm" id="copyGasSnippetBtn" style="padding:4px 9px;font-size:10px;">Copy Code</button>
-          </div>
-          <textarea id="gasFitdaysSnippet" readonly rows="6" class="input" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.35;">if (payload.type === 'fitdays_image' && payload.imageBase64) {
-  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey, {
-    method: 'post', contentType: 'application/json',
-    payload: JSON.stringify({ contents: [{ parts: [
-      { text: 'Extract Fitdays metrics as JSON: {"weight":0,"bmi":0,"bodyFat":0,"fatMass":0,"muscleRate":0,"muscleMass":0,"skeletalMuscle":0,"boneMass":0,"proteinPct":0,"proteinMass":0,"bodyWater":0,"waterWeight":0,"subcutFat":0,"visceralFat":0,"bodyAge":0,"bmr":0,"fatFreeWeight":0,"idealWeight":0}' },
-      { inlineData: { mimeType: 'image/jpeg', data: payload.imageBase64 } }
-    ]}]})
-  });
-  const txt = JSON.parse(res.getContentText()).candidates[0].content.parts[0].text;
-  const m = JSON.parse(txt.match(/\{[\s\S]*\}/)[0]);
-  PropertiesService.getScriptProperties().setProperty('LATEST_FITDAYS', JSON.stringify(Object.assign({ date: targetDate }, m)));
-  updateCol('Weight (lbs)', m.weight, 'set');
-  updateCol('Body Fat (%)', m.bodyFat, 'set');
-  updateCol('Muscle Mass (lbs)', m.muscleMass, 'set');
-}</textarea>
         </div>
       </div>
     </div>
@@ -1266,7 +1227,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div class="card-title">App Settings &amp; Cloud Sync</div>
-          <div class="card-subtitle">Connected to your Fitness &amp; Nutrition Tracker sheet</div>
+          <div class="card-subtitle">Two-way sync across iPhone &amp; Mac via Google Sheet</div>
         </div>
         <button class="btn btn-muted btn-sm" onclick="closeModal('settingsModal')">Close</button>
       </div>
@@ -1300,7 +1261,7 @@
         </div>
       </div>
 
-      <button class="btn btn-primary btn-full" id="saveSettingsBtn">Save Settings &amp; Test Connection</button>
+      <button class="btn btn-primary btn-full" id="saveSettingsBtn">Save Settings &amp; Pull Latest Cloud Data</button>
     </div>
   </div>
 
@@ -1310,7 +1271,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div class="card-title">Edit One-Tap Presets</div>
-          <div class="card-subtitle">Customize quick-add meals &amp; macros</div>
+          <div class="card-subtitle">Synced across all your devices</div>
         </div>
         <button class="btn btn-muted btn-sm" onclick="closeModal('presetsModal')">Done</button>
       </div>
@@ -1348,14 +1309,14 @@
             <input type="number" class="input" id="presetFatInput" placeholder="0" />
           </div>
         </div>
-        <button class="btn btn-emerald btn-full" id="savePresetItemBtn">Save Preset</button>
+        <button class="btn btn-emerald btn-full" id="savePresetItemBtn">Save &amp; Sync Preset</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'fuel_forge_state_v6';
+      const STORAGE_KEY = 'fuel_forge_state_v7';
 
       const DEFAULT_PRESETS = [
         { name: 'Whey Isolate + Creatine Shake', cal: 240, pro: 50, carb: 4, fat: 2, meal: 'Post-Workout' },
@@ -1365,7 +1326,6 @@
         { name: 'Salmon & Roasted Green Beans', cal: 540, pro: 44, carb: 16, fat: 32, meal: 'Dinner' }
       ];
 
-      // Permanent 7-Day Schedule (4:00 AM Heated Room 85-90°F)
       const WORKOUT_PLAN = {
         Mon: {
           title: 'Monday — Pilates + Upper Strength',
@@ -1448,33 +1408,32 @@
       function generateSampleHistory() {
         const list = [];
         const now = new Date();
-        for (let i = 29; i >= 0; i--) {
+        for (let i = 13; i >= 0; i--) {
           const d = new Date(now);
           d.setDate(now.getDate() - i);
           const iso = d.toISOString().slice(0, 10);
-          const prog = (29 - i) / 29;
-          const wave = Math.sin(i * 0.7) * 0.35;
-          const weight = +(180.4 - prog * 4.2 + wave).toFixed(1);
-          const bodyFat = +(13.8 - prog * 1.4 + wave * 0.15).toFixed(1);
-          const muscleMass = +(142.3 + prog * 1.7 - wave * 0.1).toFixed(1);
+          const prog = (13 - i) / 13;
+          const weight = +(178.4 - prog * 2.2).toFixed(1);
+          const bodyFat = +(13.1 - prog * 0.7).toFixed(1);
+          const muscleMass = +(143.1 + prog * 0.9).toFixed(1);
           list.push({
             date: iso,
             weight,
             bmi: +(weight / 7.56).toFixed(1),
             bodyFat,
             fatMass: +(weight * (bodyFat / 100)).toFixed(1),
-            muscleRate: +(80.4 + prog * 1.3).toFixed(1),
+            muscleRate: +(81.0 + prog * 0.7).toFixed(1),
             muscleMass,
-            skeletalMuscle: +(49.1 + prog * 1.1).toFixed(1),
+            skeletalMuscle: +(49.6 + prog * 0.6).toFixed(1),
             boneMass: 10.4,
-            proteinPct: +(17.1 + prog * 0.4).toFixed(1),
+            proteinPct: 17.5,
             proteinMass: +(weight * 0.175).toFixed(1),
-            bodyWater: +(63.1 + prog * 1.1).toFixed(1),
+            bodyWater: +(63.6 + prog * 0.6).toFixed(1),
             waterWeight: +(weight * 0.642).toFixed(1),
-            subcutFat: +(9.8 - prog * 0.9).toFixed(1),
-            visceralFat: +(4.5 - prog * 0.5).toFixed(1),
+            subcutFat: +(9.3 - prog * 0.4).toFixed(1),
+            visceralFat: 4.0,
             bodyAge: 43,
-            bmr: Math.round(1865 + prog * 17),
+            bmr: Math.round(1874 + prog * 8),
             fatFreeWeight: +(weight - weight * (bodyFat / 100)).toFixed(1),
             idealWeight: 166.0
           });
@@ -1492,16 +1451,9 @@
           fatTarget: 78
         },
         presets: JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
-        dayCalOverride: null,
         selectedMeal: 'Post-Workout',
         logDate: new Date().toISOString().slice(0, 10),
-        foods: [
-          { id: 1, date: new Date().toISOString().slice(0, 10), meal: 'Post-Workout', name: 'Whey Isolate Shake (2 scoops)', cal: 240, pro: 50, carb: 4, fat: 2 },
-          { id: 2, date: new Date().toISOString().slice(0, 10), meal: 'Lunch', name: 'Chicken Street Style Noodles', cal: 610, pro: 46, carb: 64, fat: 18 },
-          { id: 3, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10), meal: 'Post-Workout', name: 'Whey Isolate + Creatine Shake', cal: 240, pro: 50, carb: 4, fat: 2 },
-          { id: 4, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10), meal: 'Breakfast', name: '4 Eggs & Sourdough Toast', cal: 430, pro: 28, carb: 32, fat: 20 },
-          { id: 5, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10), meal: 'Dinner', name: '10 oz Ribeye & Asparagus', cal: 790, pro: 66, carb: 8, fat: 54 }
-        ],
+        foods: [],
         selectedDay: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()],
         checkedBlocks: {},
         customDurations: {},
@@ -1563,6 +1515,12 @@
         lbl.textContent = text;
       }
 
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      // ==================== TWO-WAY GOOGLE SHEET SYNC ====================
       async function pushToSheet(payload) {
         const url = (state.settings.scriptUrl || '').trim();
         if (!url) {
@@ -1575,7 +1533,7 @@
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Object.assign({ date: new Date().toISOString().slice(0, 10) }, payload))
+            body: JSON.stringify(Object.assign({ date: getTodayStr() }, payload))
           });
           updateSyncBadge('ok', 'Synced');
         } catch (err) {
@@ -1583,12 +1541,66 @@
         }
       }
 
-      function getEffectiveCalTarget() {
-        return Number(state.settings.calTarget) || 2500;
+      async function pullFromSheet(silent) {
+        const url = (state.settings.scriptUrl || '').trim();
+        if (!url) return;
+        updateSyncBadge('busy', 'Refreshing...');
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(url + sep + 't=' + Date.now());
+          const data = await res.json();
+          if (data && data.status === 'ok') {
+            if (Array.isArray(data.foods)) {
+              state.foods = data.foods;
+            }
+            if (data.config) {
+              if (data.config.calTarget) state.settings.calTarget = Number(data.config.calTarget);
+              if (data.config.proTarget) state.settings.proTarget = Number(data.config.proTarget);
+              if (data.config.carbTarget) state.settings.carbTarget = Number(data.config.carbTarget);
+              if (data.config.fatTarget) state.settings.fatTarget = Number(data.config.fatTarget);
+              if (Array.isArray(data.config.presets) && data.config.presets.length) {
+                state.presets = data.config.presets;
+              }
+            }
+            const todayStr = getTodayStr();
+            if (data.workoutsByDate && data.workoutsByDate[todayStr]) {
+              const w = data.workoutsByDate[todayStr];
+              if (w.checkedBlocks) state.checkedBlocks = Object.assign({}, state.checkedBlocks, w.checkedBlocks);
+              if (w.customDurations) state.customDurations = Object.assign({}, state.customDurations, w.customDurations);
+              if (w.customBlocks) state.customBlocks = Object.assign({}, state.customBlocks, w.customBlocks);
+              if (w.watchActiveBurn) state.watchActiveBurn = Number(w.watchActiveBurn);
+              if (w.roomTemp) state.roomTemp = Number(w.roomTemp);
+            }
+            if (Array.isArray(data.bodyHistory) && data.bodyHistory.length) {
+              state.bodyHistory = data.bodyHistory;
+            }
+            saveState();
+            renderDiary();
+            renderWorkouts();
+            renderBody();
+            updateSyncBadge('ok', 'Synced');
+            if (!silent) showToast('Synced latest data from Google Sheet');
+          }
+        } catch (err) {
+          updateSyncBadge('ok', 'Sheet Linked');
+        }
       }
 
-      function getTodayStr() {
-        return new Date().toISOString().slice(0, 10);
+      function syncSharedConfig() {
+        pushToSheet({
+          type: 'config_sync',
+          config: {
+            calTarget: state.settings.calTarget,
+            proTarget: state.settings.proTarget,
+            carbTarget: state.settings.carbTarget,
+            fatTarget: state.settings.fatTarget,
+            presets: state.presets
+          }
+        });
+      }
+
+      function getEffectiveCalTarget() {
+        return Number(state.settings.calTarget) || 2500;
       }
 
       function formatShortDate(iso) {
@@ -1632,7 +1644,6 @@
         document.getElementById('calRemainingLbl').textContent = remaining >= 0 ? 'Remaining' : 'Over Target';
         document.getElementById('watchBurnBadge').textContent = Math.round(state.watchActiveBurn || 0) + ' kcal';
 
-        // Macros
         const macroCirc = 175.93;
         const setMacro = (ringId, valId, subId, val, max) => {
           const p = Math.min(1, Math.max(0, val / (max || 1)));
@@ -1644,12 +1655,10 @@
         setMacro('carbRing', 'carbVal', 'carbSub', totals.carb, state.settings.carbTarget);
         setMacro('fatRing', 'fatVal', 'fatSub', totals.fat, state.settings.fatTarget);
 
-        // Category pills
         document.querySelectorAll('#mealCategoryPills .pill').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.meal === state.selectedMeal);
         });
 
-        // Presets
         const presetWrap = document.getElementById('presetPills');
         presetWrap.innerHTML = '';
         (state.presets || DEFAULT_PRESETS).forEach((p) => {
@@ -1660,7 +1669,6 @@
           presetWrap.appendChild(b);
         });
 
-        // Grouped Food Log for activeDate
         document.getElementById('foodLogHeaderTitle').textContent = formatShortDate(activeDate);
         document.getElementById('todayLogDayBtn').style.opacity = activeDate === getTodayStr() ? '0.5' : '1';
         const container = document.getElementById('mealLogContainer');
@@ -1689,10 +1697,15 @@
               <button class="del-btn" aria-label="Delete item">✕</button>
             `;
             row.querySelector('.del-btn').onclick = () => {
-              state.foods = state.foods.filter((x) => x.id !== item.id);
+              state.foods = state.foods.filter((x) => String(x.id) !== String(item.id));
               saveState();
               renderDiary();
-              showToast('Removed food item');
+              showToast('Removed & synced');
+              pushToSheet({
+                type: 'meal_delete',
+                date: item.date || activeDate,
+                id: String(item.id)
+              });
             };
             grp.appendChild(row);
           });
@@ -1711,7 +1724,7 @@
         }
         const targetDate = state.logDate || getTodayStr();
         const entry = {
-          id: Date.now() + Math.random(),
+          id: String(Date.now()) + '_' + Math.floor(Math.random() * 1000),
           date: targetDate,
           meal: meal || state.selectedMeal,
           name: String(name).trim(),
@@ -1723,16 +1736,11 @@
         state.foods.push(entry);
         saveState();
         renderDiary();
-        showToast('Logged ' + entry.name);
+        showToast('Logged & synced ' + entry.name);
         pushToSheet({
-          type: 'meal',
+          type: 'meal_add',
           date: targetDate,
-          dailyTarget: getEffectiveCalTarget(),
-          calories: entry.cal,
-          protein: entry.pro,
-          carbs: entry.carb,
-          fat: entry.fat,
-          note: `${entry.meal}: ${entry.name}`
+          item: entry
         });
       }
 
@@ -1765,6 +1773,7 @@
             saveState();
             renderPresetsModal();
             renderDiary();
+            syncSharedConfig();
             showToast('Preset deleted');
           };
           list.appendChild(row);
@@ -1812,6 +1821,7 @@
 
         const plan = WORKOUT_PLAN[state.selectedDay];
         document.getElementById('workoutDayTitle').textContent = plan.title;
+        document.getElementById('roomTempInput').value = state.roomTemp || 88;
 
         const checklist = document.getElementById('workoutChecklist');
         checklist.innerHTML = '';
@@ -1872,10 +1882,11 @@
 
         const watchInput = document.getElementById('watchBurnInput');
         if (!watchInput.value) {
-          watchInput.placeholder = estBurn > 0 ? `${estBurn} (auto-sum)` : 'Auto-summed from checked blocks';
+          watchInput.placeholder = state.watchActiveBurn > 0
+            ? `${state.watchActiveBurn} kcal (synced)`
+            : (estBurn > 0 ? `${estBurn} (auto-sum)` : 'Auto-summed from checked blocks');
         }
 
-        // Weekly Blueprint List
         const bp = document.getElementById('weeklyBlueprintList');
         bp.innerHTML = '';
         days.forEach((d) => {
@@ -1895,12 +1906,10 @@
 
       // ==================== RENDER BODY & TRENDS ====================
       function renderBody() {
-        // Timeframe pills
         document.querySelectorAll('#timeframePills .pill').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.tf) === Number(state.timeframeDays));
         });
 
-        // Metric pills
         const metricWrap = document.getElementById('metricPills');
         metricWrap.innerHTML = '';
         METRIC_META.filter((m) => m.trend).forEach((m) => {
@@ -1934,7 +1943,6 @@
 
         drawTrendSvg(series, meta);
 
-        // Latest 18 Metrics Grid
         const latest = state.bodyHistory[state.bodyHistory.length - 1] || {};
         document.getElementById('latestWeighInDate').textContent = `Latest: ${latest.date || 'Today'} • 18 Metrics`;
         const grid = document.getElementById('all18MetricsGrid');
@@ -1951,7 +1959,6 @@
           grid.appendChild(tile);
         });
 
-        // Segments Table
         const tbody = document.getElementById('segmentsTableBody');
         tbody.innerHTML = '';
         state.latestSegments.rows.forEach((r) => {
@@ -2039,7 +2046,6 @@
         const apiKey = (state.settings.geminiKey || '').trim();
         const statusEl = document.getElementById('aiReviewStatus');
 
-        // Conversational adjustment on existing review fields if no new image is being analyzed
         const curName = document.getElementById('aiRevName').value.trim();
         const curCal = Number(document.getElementById('aiRevCal').value) || 0;
         const curPro = Number(document.getElementById('aiRevPro').value) || 0;
@@ -2132,7 +2138,7 @@
 
       function applySampleFitdaysReport() {
         const sample = {
-          date: new Date().toISOString().slice(0, 10),
+          date: getTodayStr(),
           weight: 176.2,
           bmi: 23.3,
           bodyFat: 12.4,
@@ -2163,7 +2169,6 @@
           const dataUrl = reader.result;
           pendingFitdaysImageBase64 = String(dataUrl).split(',')[1];
 
-          // Show immediate inline confirmation banner + thumbnail on the Body tab
           const inlineBox = document.getElementById('clipboardInlineStatus');
           const inlineThumb = document.getElementById('clipboardInlineThumb');
           const inlineText = document.getElementById('clipboardStatusText');
@@ -2193,7 +2198,7 @@
 
           statusEl.textContent = 'Reading all 18 Fitdays metrics & body segments with Gemini Vision...';
           try {
-            const prompt = `Extract all 18 measurement values and body segments from this Fitdays smart scale report screenshot.
+            const prompt = `Extract all 18 measurement values from this Fitdays smart scale report screenshot.
 Return ONLY valid JSON with these exact keys:
 {"weight":0,"bmi":0,"bodyFat":0,"fatMass":0,"muscleRate":0,"muscleMass":0,"skeletalMuscle":0,"boneMass":0,"proteinPct":0,"proteinMass":0,"bodyWater":0,"waterWeight":0,"subcutFat":0,"visceralFat":0,"bodyAge":0,"bmr":0,"fatFreeWeight":0,"idealWeight":0}`;
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -2260,9 +2265,21 @@ Return ONLY valid JSON with these exact keys:
           weekday: 'short', month: 'short', day: 'numeric'
         });
 
-        if (state.settings.scriptUrl) {
-          updateSyncBadge('ok', 'Sheet Linked');
-        }
+        // Tap top Sync pill anytime to pull latest data across devices
+        document.getElementById('syncBadge').onclick = () => {
+          if (!state.settings.scriptUrl) {
+            openModal('settingsModal');
+          } else {
+            pullFromSheet(false);
+          }
+        };
+
+        // Re-sync automatically when returning to the app on iPhone or Mac
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.settings.scriptUrl) {
+            pullFromSheet(true);
+          }
+        });
 
         // Bottom Tabs
         document.querySelectorAll('.nav-tab').forEach((tab) => {
@@ -2299,11 +2316,11 @@ Return ONLY valid JSON with these exact keys:
           const val = Number(document.getElementById('dayCalOverrideInput').value);
           if (val && val >= 500) {
             state.settings.calTarget = Math.round(val);
-            state.dayCalOverride = null;
             saveState();
             renderDiary();
+            syncSharedConfig();
             document.getElementById('calOverrideRow').style.display = 'none';
-            showToast(`Calorie goal updated to ${state.settings.calTarget.toLocaleString()} kcal`);
+            showToast(`Calorie goal updated & synced: ${state.settings.calTarget.toLocaleString()} kcal`);
           } else {
             showToast('Enter a valid calorie target');
           }
@@ -2352,7 +2369,8 @@ Return ONLY valid JSON with these exact keys:
           saveState();
           renderPresetsModal();
           renderDiary();
-          showToast('Preset saved');
+          syncSharedConfig();
+          showToast('Preset saved & synced');
         };
 
         // Historical Food Log Day Navigation
@@ -2458,7 +2476,7 @@ Return ONLY valid JSON with these exact keys:
           showToast(`Added ${mins}m ${name}`);
         };
 
-        // Save & Sync Workouts
+        // Save & Sync Workouts Across Devices
         document.getElementById('saveWorkoutBtn').onclick = () => {
           const blocks = getDayBlocks(state.selectedDay);
           let autoBurn = 0;
@@ -2475,17 +2493,25 @@ Return ONLY valid JSON with these exact keys:
           });
 
           const overrideBurn = Number(document.getElementById('watchBurnInput').value);
+          const roomTemp = Number(document.getElementById('roomTempInput').value) || 88;
           const finalBurn = overrideBurn > 0 ? overrideBurn : autoBurn;
           state.watchActiveBurn = finalBurn;
+          state.roomTemp = roomTemp;
           saveState();
           renderDiary();
 
-          showToast(`Synced ${finalBurn} active kcal`);
+          showToast(`Synced ${finalBurn} active kcal & workouts`);
           pushToSheet({
-            type: 'health_sync',
+            type: 'workout_sync',
+            date: getTodayStr(),
+            dayKey: state.selectedDay,
+            checkedBlocks: state.checkedBlocks,
+            customDurations: state.customDurations,
+            customBlocks: state.customBlocks,
             activeCalories: finalBurn,
             workoutStatus: doneNames.join(', ') || 'Rest',
-            treadmillMin: treadMins
+            treadmillMin: treadMins,
+            roomTemp: roomTemp
           });
         };
 
@@ -2524,7 +2550,7 @@ Return ONLY valid JSON with these exact keys:
         };
         document.getElementById('saveFitdaysReviewBtn').onclick = () => {
           const entry = Object.assign({}, window._pendingFitdaysFull || {}, {
-            date: new Date().toISOString().slice(0, 10)
+            date: getTodayStr()
           });
           document.querySelectorAll('#fitdaysReviewInputs input').forEach((inp) => {
             const k = inp.dataset.fdkey;
@@ -2541,25 +2567,18 @@ Return ONLY valid JSON with these exact keys:
           saveState();
           renderBody();
           closeModal('fitdaysModal');
-          showToast('Saved all 18 Fitdays metrics');
+          showToast('Saved & synced all 18 Fitdays metrics');
 
           pushToSheet({
-            type: 'health_sync',
-            weight: entry.weight,
-            bodyFat: entry.bodyFat,
-            muscleMass: entry.muscleMass
+            type: 'body_sync',
+            date: todayStr,
+            metrics: entry
           });
         };
 
         // Health Info & Settings Modals
         document.getElementById('openHealthInfoBtn').onclick = () => openModal('healthInfoModal');
         document.getElementById('openShortcutGuideBtn').onclick = () => openModal('shortcutGuideModal');
-        document.getElementById('copyGasSnippetBtn').onclick = () => {
-          const ta = document.getElementById('gasFitdaysSnippet');
-          ta.select();
-          document.execCommand('copy');
-          showToast('Copied Apps Script snippet');
-        };
         document.getElementById('openSettingsBtn').onclick = () => {
           document.getElementById('settingScriptUrl').value = state.settings.scriptUrl || '';
           document.getElementById('settingGeminiKey').value = state.settings.geminiKey || '';
@@ -2582,21 +2601,8 @@ Return ONLY valid JSON with these exact keys:
           closeModal('settingsModal');
 
           if (state.settings.scriptUrl) {
-            updateSyncBadge('busy', 'Testing...');
-            try {
-              const res = await fetch(state.settings.scriptUrl);
-              const json = await res.json();
-              if (json && json.status === 'ok') {
-                updateSyncBadge('ok', 'Connected');
-                showToast('Connected to Google Sheet!');
-              } else {
-                updateSyncBadge('ok', 'URL Saved');
-                showToast('Settings saved');
-              }
-            } catch (e) {
-              updateSyncBadge('ok', 'URL Saved');
-              showToast('Settings saved');
-            }
+            syncSharedConfig();
+            await pullFromSheet(false);
           } else {
             updateSyncBadge('', 'Local Mode');
             showToast('Settings saved locally');
@@ -2606,6 +2612,10 @@ Return ONLY valid JSON with these exact keys:
         renderDiary();
         renderWorkouts();
         renderBody();
+
+        if (state.settings.scriptUrl) {
+          pullFromSheet(true);
+        }
         checkIncomingSharePayload();
       }
 
@@ -2613,37 +2623,11 @@ Return ONLY valid JSON with these exact keys:
         const hash = window.location.hash || '';
         const search = window.location.search || '';
         if (hash.includes('fitdays_sync=1') || search.includes('fitdays_sync=1')) {
-          // Switch straight to Body tab and pull latest parsed Fitdays JSON from Apps Script
           document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'body'));
           document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
           document.getElementById('view-body').classList.add('active');
           history.replaceState(null, '', window.location.pathname);
-
-          const url = (state.settings.scriptUrl || '').trim();
-          if (!url) {
-            showToast('Fitdays share received — link Apps Script URL in Settings');
-            return;
-          }
-          updateSyncBadge('busy', 'Importing Fitdays...');
-          try {
-            const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=latest_fitdays');
-            const json = await res.json();
-            if (json && json.fitdays && json.fitdays.weight) {
-              const entry = Object.assign({ date: getTodayStr() }, json.fitdays);
-              const idx = state.bodyHistory.findIndex((r) => r.date === entry.date);
-              if (idx >= 0) state.bodyHistory[idx] = Object.assign({}, state.bodyHistory[idx], entry);
-              else state.bodyHistory.push(entry);
-              saveState();
-              renderBody();
-              updateSyncBadge('ok', 'Fitdays Synced');
-              showToast(`Imported ${entry.weight} lb & all 18 Fitdays metrics!`);
-            } else {
-              updateSyncBadge('ok', 'Synced');
-              showToast('Opened Body tab — ready for latest metrics');
-            }
-          } catch (e) {
-            updateSyncBadge('', 'Sync Queued');
-          }
+          await pullFromSheet(false);
         }
       }
 

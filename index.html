@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fuel & Forge" />
+  <title>Fuel & Forge — Personal Fitness & Nutrition</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-muted: #f8fafc;
+      --bg-input: #f1f5f9;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+      --rose: #f43f5e;
+      --ring-track: #e2e8f0;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #020617;
+        --bg-card: #0f172a;
+        --bg-muted: #1e293b;
+        --bg-input: #1e293b;
+        --text-main: #f8fafc;
+        --text-sub: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border-color: #1e293b;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --ring-track: #1e293b;
+        --nav-bg: rgba(15, 23, 42, 0.92);
+        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.4;
+      padding-bottom: 92px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .dot.ok { background: #10b981; }
+    .dot.busy { background: #f59e0b; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Main Content & Cards */
+    .main-content {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view { display: none; flex-direction: column; gap: 14px; }
+    .view.active { display: flex; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Pills & Buttons */
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+      background: var(--bg-muted);
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-emerald { background: #10b981; color: #ffffff; }
+    .btn-purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #ffffff; }
+    .btn-muted { background: var(--bg-muted); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* Inputs */
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    /* Diary Rings */
+    .cal-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-big {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .cal-breakdown {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .badge-info {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 7px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .macro-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Meal List */
+    .meal-group {
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .meal-group:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+    .meal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-muted);
+      border-radius: 12px;
+      margin-top: 6px;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--rose);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    /* Workouts Dark Hero Card */
+    .studio-card {
+      background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: 22px;
+      padding: 16px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #10b981;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .dur-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .dur-step-btn {
+      width: 24px;
+      height: 22px;
+      border: none;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dur-step-btn:active { background: rgba(56, 189, 248, 0.35); }
+
+    .dur-num-input {
+      width: 36px;
+      background: transparent;
+      border: none;
+      color: #38bdf8;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+    .dur-num-input::-webkit-inner-spin-button,
+    .dur-num-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .inline-goal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .inline-goal-editor {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-muted);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .paste-action-btn {
+      width: 100%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.65);
+      background: rgba(15, 23, 42, 0.24);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .paste-action-btn:active {
+      background: rgba(15, 23, 42, 0.45);
+      transform: scale(0.99);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #10b981;
+      flex-shrink: 0;
+    }
+
+    .stat-tile {
+      background: var(--bg-muted);
+      border-radius: 15px;
+      padding: 10px;
+    }
+
+    .stat-tile-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+    .stat-tile-val { font-size: 17px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .split-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+    .split-row:last-child { border-bottom: none; }
+
+    /* Fitdays Import Banner & Details Grid */
+    .fitdays-banner {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.2);
+    }
+
+    .mini-metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .mini-metric-tile {
+      background: var(--bg-muted);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      position: relative;
+    }
+
+    .tag-badge {
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+    .tag-ah { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+    .tag-fd { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+
+    .mini-metric-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-metric-val {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .seg-table th {
+      text-align: left;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .seg-table td {
+      padding: 6px;
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 80;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #334155;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">FF</div>
+        <div>
+          <div class="brand-title">Fuel &amp; Forge</div>
+          <div class="brand-sub" id="todayLabel">Loading date...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="sync-pill" id="syncBadge">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">Local Mode</span>
+        </div>
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast">Saved</div>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: DIARY ==================== -->
+      <section id="view-diary" class="view active">
+        <!-- Calorie & Macro Ring Summary -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Daily Calorie &amp; Macro Budget</div>
+              <div class="card-subtitle" id="calTargetSub">Strict daily intake target (exercise separate)</div>
+            </div>
+            <button class="inline-goal-pill" id="toggleCalOverrideBtn" title="Tap to change your active calorie target">
+              <span id="targetBadge">2,500 kcal</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            </button>
+          </div>
+
+          <!-- Inline Persistent Calorie Target Bar -->
+          <div class="inline-goal-editor" id="calOverrideRow" style="display:none;">
+            <span style="font-size:11px;font-weight:800;color:var(--text-sub);white-space:nowrap;">Calorie Goal:</span>
+            <input type="number" class="input" id="dayCalOverrideInput" style="padding:6px 9px;font-size:16px;" inputmode="numeric" />
+            <button class="btn btn-primary btn-sm" id="applyDayCalBtn">Save Goal</button>
+            <button class="btn btn-muted btn-sm" id="resetDayCalBtn" title="Close">Cancel</button>
+          </div>
+
+          <div class="cal-hero">
+            <div class="ring-wrap" style="width:128px;height:128px;">
+              <svg width="128" height="128" viewBox="0 0 128 128">
+                <circle cx="64" cy="64" r="54" fill="none" stroke="var(--ring-track)" stroke-width="11"></circle>
+                <circle id="calRingCircle" cx="64" cy="64" r="54" fill="none" stroke="var(--accent)" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29"
+                  transform="rotate(-90 64 64)" style="transition: stroke-dashoffset 0.35s ease, stroke 0.2s;"></circle>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-big" id="calRemainingVal">2,500</span>
+                <span class="ring-lbl" id="calRemainingLbl">Remaining</span>
+              </div>
+            </div>
+
+            <div class="cal-breakdown">
+              <div class="stat-line">
+                <span style="color:var(--text-muted);font-weight:600;">Base Target</span>
+                <strong id="calTargetDisplay">2,500 kcal</strong>
+              </div>
+              <div class="stat-line">
+                <span style="color:var(--text-muted);font-weight:600;">Food Consumed</span>
+                <strong id="calConsumedDisplay" style="color:var(--accent);">0 kcal</strong>
+              </div>
+              <div class="badge-info">
+                <span>Apple Watch Active Burn</span>
+                <span id="watchBurnBadge">0 kcal</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Three Macro Rings -->
+          <div class="macro-grid">
+            <div class="macro-item">
+              <div class="ring-wrap" style="width:68px;height:68px;">
+                <svg width="68" height="68" viewBox="0 0 68 68">
+                  <circle cx="34" cy="34" r="28" fill="none" stroke="var(--ring-track)" stroke-width="6"></circle>
+                  <circle id="proRing" cx="34" cy="34" r="28" fill="none" stroke="#10b981" stroke-width="6"
+                    stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93"
+                    transform="rotate(-90 34 34)" style="transition: stroke-dashoffset 0.3s ease;"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span style="font-size:12px;font-weight:800;" id="proVal">0g</span>
+                </div>
+              </div>
+              <div style="font-size:11px;font-weight:700;">Protein</div>
+              <div style="font-size:10px;color:var(--text-muted);" id="proSub">0 / 200g</div>
+            </div>
+
+            <div class="macro-item">
+              <div class="ring-wrap" style="width:68px;height:68px;">
+                <svg width="68" height="68" viewBox="0 0 68 68">
+                  <circle cx="34" cy="34" r="28" fill="none" stroke="var(--ring-track)" stroke-width="6"></circle>
+                  <circle id="carbRing" cx="34" cy="34" r="28" fill="none" stroke="#38bdf8" stroke-width="6"
+                    stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93"
+                    transform="rotate(-90 34 34)" style="transition: stroke-dashoffset 0.3s ease;"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span style="font-size:12px;font-weight:800;" id="carbVal">0g</span>
+                </div>
+              </div>
+              <div style="font-size:11px;font-weight:700;">Carbs</div>
+              <div style="font-size:10px;color:var(--text-muted);" id="carbSub">0 / 250g</div>
+            </div>
+
+            <div class="macro-item">
+              <div class="ring-wrap" style="width:68px;height:68px;">
+                <svg width="68" height="68" viewBox="0 0 68 68">
+                  <circle cx="34" cy="34" r="28" fill="none" stroke="var(--ring-track)" stroke-width="6"></circle>
+                  <circle id="fatRing" cx="34" cy="34" r="28" fill="none" stroke="#f59e0b" stroke-width="6"
+                    stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93"
+                    transform="rotate(-90 34 34)" style="transition: stroke-dashoffset 0.3s ease;"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span style="font-size:12px;font-weight:800;" id="fatVal">0g</span>
+                </div>
+              </div>
+              <div style="font-size:11px;font-weight:700;">Fat</div>
+              <div style="font-size:10px;color:var(--text-muted);" id="fatSub">0 / 78g</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Meal Logger -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Log Food</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-purple btn-sm" id="openAiPhotoBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                AI Scan / Photo
+              </button>
+              <button class="btn btn-muted btn-sm" id="openAiTextBtn">AI Est.</button>
+            </div>
+          </div>
+
+          <!-- Meal Category Pills -->
+          <div class="pill-row" id="mealCategoryPills" style="margin-bottom:10px;">
+            <button class="pill active" data-meal="Post-Workout">Post-Workout</button>
+            <button class="pill" data-meal="Breakfast">Breakfast</button>
+            <button class="pill" data-meal="Lunch">Lunch</button>
+            <button class="pill" data-meal="Dinner">Dinner</button>
+            <button class="pill" data-meal="Snacks">Snacks</button>
+          </div>
+
+          <!-- One-Tap Presets -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:700;color:var(--text-muted);">ONE-TAP PRESETS</span>
+            <button type="button" class="btn btn-muted btn-sm" id="openPresetsModalBtn" style="padding:3px 8px;font-size:10px;">Edit Presets</button>
+          </div>
+          <div class="pill-row" id="presetPills" style="margin-bottom:12px;"></div>
+
+          <!-- Manual Entry Form -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input type="text" class="input" id="foodNameInput" placeholder="Food name (e.g., 8 oz Grilled Ribeye)" />
+            <div class="grid-4">
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">KCAL</div>
+                <input type="number" class="input" id="foodCalInput" placeholder="0" inputmode="numeric" />
+              </div>
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">PRO (g)</div>
+                <input type="number" class="input" id="foodProInput" placeholder="0" inputmode="decimal" />
+              </div>
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">CARB (g)</div>
+                <input type="number" class="input" id="foodCarbInput" placeholder="0" inputmode="decimal" />
+              </div>
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">FAT (g)</div>
+                <input type="number" class="input" id="foodFatInput" placeholder="0" inputmode="decimal" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" id="addFoodBtn">+ Add to Diary &amp; Sync</button>
+          </div>
+        </div>
+
+        <!-- Today's Food Log -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="foodLogHeaderTitle">Today's Food Log</div>
+              <div class="card-subtitle" id="foodCountLabel">0 items</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button type="button" class="btn btn-muted btn-sm" id="prevLogDayBtn" aria-label="Previous day">◀</button>
+              <button type="button" class="btn btn-muted btn-sm" id="todayLogDayBtn" style="font-size:10px;">Today</button>
+              <button type="button" class="btn btn-muted btn-sm" id="nextLogDayBtn" aria-label="Next day">▶</button>
+            </div>
+          </div>
+          <div id="mealLogContainer"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: WORKOUTS ==================== -->
+      <section id="view-workouts" class="view">
+        <!-- Daily Studio Session Card -->
+        <div class="studio-card">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:0.04em;">4:00 AM Heated Studio • 85–90°F</div>
+            <div style="font-size:17px;font-weight:800;margin-top:2px;" id="workoutDayTitle">Monday Studio Session</div>
+          </div>
+
+          <!-- Day-of-Week Selector Pills -->
+          <div class="pill-row" id="daySelectorPills"></div>
+
+          <!-- Interactive Workout Checklist -->
+          <div id="workoutChecklist" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+          <!-- Add Custom Workout Block Row -->
+          <div style="display:flex;gap:6px;margin-top:2px;">
+            <input type="text" class="input" id="customWorkoutName" placeholder="Add custom block (e.g., Core Finisher)" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14);color:#f8fafc;padding:8px 10px;font-size:12px;" />
+            <input type="number" class="input" id="customWorkoutMins" placeholder="15" value="15" inputmode="numeric" style="width:62px;text-align:center;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14);color:#38bdf8;padding:8px 6px;font-size:12px;" />
+            <button class="btn btn-primary btn-sm" id="addCustomBlockBtn" style="white-space:nowrap;">+ Block</button>
+          </div>
+        </div>
+
+        <!-- Today's Actualized Output -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Today's Actualized Output</div>
+              <div class="card-subtitle">Live progress from checked blocks &amp; Apple Watch</div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="stat-tile">
+              <div class="stat-tile-lbl">COMPLETED</div>
+              <div class="stat-tile-val" id="actualMinsVal">0 / 120m</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-lbl">STUDIO HEAT</div>
+              <div class="stat-tile-val" style="color:#f59e0b;">85–90°F</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-lbl">EST. BURN</div>
+              <div class="stat-tile-val" style="color:#10b981;" id="estBurnVal">0 kcal</div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <div style="flex:1;">
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">APPLE WATCH ACTUAL BURN (SUPERSEDES EST.)</div>
+              <input type="number" class="input" id="watchBurnInput" placeholder="Auto-summed unless Watch value synced" inputmode="numeric" />
+            </div>
+            <div style="width:110px;">
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">ROOM TEMP (°F)</div>
+              <input type="number" class="input" id="roomTempInput" value="88" inputmode="numeric" />
+            </div>
+          </div>
+
+          <button class="btn btn-emerald btn-full" id="saveWorkoutBtn">Save &amp; Sync Checked Workouts to Sheet</button>
+        </div>
+
+        <!-- Full 7-Day Weekly Blueprint -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">7-Day Weekly Blueprint</div>
+              <div class="card-subtitle">Apple Fitness+ • Bowflex (52.5 lbs) • 5° Treadmill</div>
+            </div>
+          </div>
+          <div id="weeklyBlueprintList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: BODY ==================== -->
+      <section id="view-body" class="view">
+        <!-- Fitdays Clipboard Paste & Importer Card -->
+        <div class="fitdays-banner" style="flex-direction:column;align-items:stretch;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-size:14px;font-weight:800;">Import Fitdays Report</div>
+              <div style="font-size:11px;opacity:0.92;margin-top:2px;">Share from Fitdays or paste copied image</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" id="openShortcutGuideBtn" class="btn btn-sm" style="background:#ffffff;color:#0284c7;font-weight:800;">iOS Share Shortcut</button>
+              <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#ffffff;border:1px solid rgba(255,255,255,0.35);" onclick="document.getElementById('fitdaysImageInput').click()">Pick File</button>
+            </div>
+          </div>
+          <button type="button" id="pasteClipboardBtn" class="paste-action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+            <span id="pasteBtnLabel">Paste Copied Fitdays Report Image</span>
+          </button>
+          <div id="clipboardInlineStatus" style="display:none;background:rgba(15,23,42,0.32);border-radius:12px;padding:8px 10px;font-size:11px;font-weight:700;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="clipboardStatusText">Image detected!</span>
+            <img id="clipboardInlineThumb" alt="Pasted thumbnail" style="height:36px;width:auto;border-radius:6px;border:1px solid rgba(255,255,255,0.4);" />
+          </div>
+        </div>
+
+        <!-- Interactive Multi-Period SVG Trend Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="trendChartTitle">Weight Trend</div>
+              <div class="card-subtitle" id="trendChartSub">Post-workout baseline readings</div>
+            </div>
+            <button class="btn btn-muted btn-sm" id="openHealthInfoBtn">Health vs Fitdays</button>
+          </div>
+
+          <!-- Timeframe Selector Pills -->
+          <div class="pill-row" id="timeframePills" style="margin-bottom:8px;">
+            <button class="pill" data-tf="7">7D</button>
+            <button class="pill active" data-tf="14">14D</button>
+            <button class="pill" data-tf="30">30D</button>
+            <button class="pill" data-tf="90">90D</button>
+            <button class="pill" data-tf="9999">All</button>
+          </div>
+
+          <!-- Metric Selector Pills -->
+          <div class="pill-row" id="metricPills" style="margin-bottom:10px;"></div>
+
+          <!-- Min / Avg / Max Strip -->
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="stat-tile">
+              <div class="stat-tile-lbl">MIN</div>
+              <div class="stat-tile-val" id="trendMinVal">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-lbl">AVERAGE</div>
+              <div class="stat-tile-val" id="trendAvgVal">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-lbl">MAX</div>
+              <div class="stat-tile-val" id="trendMaxVal">—</div>
+            </div>
+          </div>
+
+          <!-- Inline SVG Line Chart -->
+          <div style="width:100%;overflow:hidden;border-radius:14px;background:var(--bg-muted);padding:8px;">
+            <svg id="trendSvg" width="100%" height="165" viewBox="0 0 360 165" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <!-- Latest 18 Fitdays Metrics Grid -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Latest Fitdays Measurement Details</div>
+              <div class="card-subtitle" id="latestWeighInDate">18 Smart Scale Metrics</div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <span class="tag-badge tag-ah">AH = Apple Health</span>
+              <span class="tag-badge tag-fd">FD = Fitdays Only</span>
+            </div>
+          </div>
+          <div class="mini-metric-grid" id="all18MetricsGrid"></div>
+        </div>
+
+        <!-- Body Segments & Balance Evaluation -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Body Segments &amp; Balance Evaluation</div>
+              <div class="card-subtitle">Segmental lean muscle &amp; fat distribution</div>
+            </div>
+          </div>
+          <table class="seg-table">
+            <thead>
+              <tr>
+                <th>Segment</th>
+                <th>Muscle</th>
+                <th>Fat</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="segmentsTableBody"></tbody>
+          </table>
+          <div class="grid-3" style="margin-top:10px;" id="balanceEvalRow"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-inner">
+        <button class="nav-tab active" data-tab="diary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+          <span>Diary</span>
+        </button>
+        <button class="nav-tab" data-tab="workouts">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"></path><path d="M6.5 17.5h11"></path><path d="M3 10v4"></path><path d="M21 10v4"></path><path d="M6.5 5v14"></path><path d="M17.5 5v14"></path></svg>
+          <span>Workouts</span>
+        </button>
+        <button class="nav-tab" data-tab="body">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          <span>Body</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 1: AI FOOD SCANNER & CONVERSATIONAL REVIEW ==================== -->
+  <div class="modal-backdrop" id="aiFoodModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="card-title">Gemini Nutrition Scanner</div>
+          <div class="card-subtitle">Analyze food photos, labels, or descriptions</div>
+        </div>
+        <button class="btn btn-muted btn-sm" onclick="closeModal('aiFoodModal')">Close</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <input type="file" id="foodImageInput" accept="image/*" capture="environment" style="display:none;" />
+        <div class="grid-2">
+          <button class="btn btn-purple" onclick="document.getElementById('foodImageInput').click()">Take / Pick Photo</button>
+          <button class="btn btn-muted" id="loadSampleFoodBtn">Try Sample Plate</button>
+        </div>
+
+        <img id="foodPreviewImg" alt="Food preview" style="display:none;width:100%;max-height:170px;object-fit:cover;border-radius:14px;border:1px solid var(--border-color);" />
+
+        <div style="display:flex;gap:6px;">
+          <input type="text" class="input" id="aiFoodPromptInput" placeholder="Describe meal or adjustment (e.g. '6 oz chicken instead of 8 oz')" />
+          <button class="btn btn-primary" id="runAiFoodBtn">Analyze</button>
+        </div>
+      </div>
+
+      <!-- Editable Pre-Populated Review Fields -->
+      <div style="background:var(--bg-muted);padding:12px;border-radius:16px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:11px;font-weight:800;color:var(--accent);" id="aiReviewStatus">REVIEW &amp; CONFIRM ESTIMATES</div>
+        <input type="text" class="input" id="aiRevName" placeholder="Detected Food Name" />
+        <div class="grid-4">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">KCAL</div>
+            <input type="number" class="input" id="aiRevCal" value="0" />
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">PRO (g)</div>
+            <input type="number" class="input" id="aiRevPro" value="0" />
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">CARB (g)</div>
+            <input type="number" class="input" id="aiRevCarb" value="0" />
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">FAT (g)</div>
+            <input type="number" class="input" id="aiRevFat" value="0" />
+          </div>
+        </div>
+        <button class="btn btn-emerald btn-full" id="confirmAiFoodBtn">Confirm &amp; Log to Diary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: FITDAYS REPORT IMPORTER & REVIEW ==================== -->
+  <div class="modal-backdrop" id="fitdaysModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="card-title">Import Fitdays Measurement Report</div>
+          <div class="card-subtitle">Extracts all 18 metrics + segmental muscle/fat</div>
+        </div>
+        <button class="btn btn-muted btn-sm" onclick="closeModal('fitdaysModal')">Close</button>
+      </div>
+
+      <input type="file" id="fitdaysImageInput" accept="image/*" style="display:none;" />
+      <div class="grid-2">
+        <button class="btn btn-primary" id="modalPasteClipboardBtn">Paste from Clipboard</button>
+        <button class="btn btn-muted" onclick="document.getElementById('fitdaysImageInput').click()">Pick Image File</button>
+      </div>
+
+      <img id="fitdaysPreviewImg" alt="Fitdays pasted report preview" style="display:none;width:100%;max-height:175px;object-fit:contain;background:var(--bg-muted);border-radius:14px;border:1px solid var(--border-color);" />
+
+      <div id="fitdaysParseStatus" style="font-size:11px;font-weight:700;color:var(--accent);">Ready to parse your pasted Fitdays report image.</div>
+      <div class="grid-3" id="fitdaysReviewInputs"></div>
+
+      <button class="btn btn-emerald btn-full" id="saveFitdaysReviewBtn">Save All 18 Metrics &amp; Sync to Sheet</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: HEALTH VS FITDAYS INFO ==================== -->
+  <div class="modal-backdrop" id="healthInfoModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="card-title">Apple Health vs. Fitdays Metrics</div>
+        <button class="btn btn-muted btn-sm" onclick="closeModal('healthInfoModal')">Close</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-sub);display:flex;flex-direction:column;gap:8px;">
+        <div style="background:var(--bg-muted);padding:10px;border-radius:12px;">
+          <strong style="color:#10b981;">Synced to Apple Health (AH — 6 Metrics):</strong><br/>
+          Weight, BMI, Body Fat %, Muscle Mass (Lean Body Mass), Body Water %, and Bone Mass sync automatically when Fitdays is linked to Apple Health.
+        </div>
+        <div style="background:var(--bg-muted);padding:10px;border-radius:12px;">
+          <strong style="color:#8b5cf6;">Fitdays Exclusive (FD — 12 Metrics + Segments):</strong><br/>
+          Fat Mass, Muscle Rate %, Skeletal Muscle %, Protein %, Protein Mass, Water Weight, Subcutaneous Fat %, Visceral Fat, Body Age, BMR, Fat-Free Body Weight, Ideal Body Weight, plus Left/Right Arm, Trunk, and Leg segmental analysis do not transfer to Apple Health—use <strong>Import Image</strong> or the <strong>iOS Share Shortcut</strong> to capture them all in one tap.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3B: IOS SHARE SHEET SHORTCUT BUILDER ==================== -->
+  <div class="modal-backdrop" id="shortcutGuideModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="card-title">One-Tap Fitdays Share Shortcut</div>
+          <div class="card-subtitle">Send Fitdays reports straight from iOS Share Sheet</div>
+        </div>
+        <button class="btn btn-muted btn-sm" onclick="closeModal('shortcutGuideModal')">Close</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-sub);display:flex;flex-direction:column;gap:8px;">
+        <div style="background:var(--bg-muted);padding:10px 12px;border-radius:14px;">
+          <strong>1. Create Shortcut on iPhone:</strong><br/>
+          Open Apple <strong>Shortcuts</strong> → Tap <strong>+</strong> → Name it <strong>Send to Fuel &amp; Forge</strong> → Tap the <strong>(i)</strong> info icon at bottom → Enable <strong>Show in Share Sheet</strong> (Accept: <em>Images</em>).
+        </div>
+
+        <div style="background:var(--bg-muted);padding:10px 12px;border-radius:14px;">
+          <strong>2. Add These 3 Actions:</strong><br/>
+          • <strong>Base64 Encode</strong> <code>Shortcut Input</code> (Line Breaks: <em>None</em>)<br/>
+          • <strong>Get Contents of URL</strong> → Paste your Apps Script URL below, set Method to <code>POST</code>, Request Body to <code>JSON</code> with keys: <code>type</code> = <code>fitdays_image</code> and <code>imageBase64</code> = <em>Base64 Encoded</em><br/>
+          • <strong>Open URLs</strong> → <code>[Your App URL]#fitdays_sync=1</code> (auto-refreshes your Body tab!)
+        </div>
+
+        <div style="background:var(--bg-muted);padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:11px;">Apps Script Handler (Add to Code.gs)</strong>
+            <button type="button" class="btn btn-primary btn-sm" id="copyGasSnippetBtn" style="padding:4px 9px;font-size:10px;">Copy Code</button>
+          </div>
+          <textarea id="gasFitdaysSnippet" readonly rows="6" class="input" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.35;">if (payload.type === 'fitdays_image' && payload.imageBase64) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey, {
+    method: 'post', contentType: 'application/json',
+    payload: JSON.stringify({ contents: [{ parts: [
+      { text: 'Extract Fitdays metrics as JSON: {"weight":0,"bmi":0,"bodyFat":0,"fatMass":0,"muscleRate":0,"muscleMass":0,"skeletalMuscle":0,"boneMass":0,"proteinPct":0,"proteinMass":0,"bodyWater":0,"waterWeight":0,"subcutFat":0,"visceralFat":0,"bodyAge":0,"bmr":0,"fatFreeWeight":0,"idealWeight":0}' },
+      { inlineData: { mimeType: 'image/jpeg', data: payload.imageBase64 } }
+    ]}]})
+  });
+  const txt = JSON.parse(res.getContentText()).candidates[0].content.parts[0].text;
+  const m = JSON.parse(txt.match(/\{[\s\S]*\}/)[0]);
+  PropertiesService.getScriptProperties().setProperty('LATEST_FITDAYS', JSON.stringify(Object.assign({ date: targetDate }, m)));
+  updateCol('Weight (lbs)', m.weight, 'set');
+  updateCol('Body Fat (%)', m.bodyFat, 'set');
+  updateCol('Muscle Mass (lbs)', m.muscleMass, 'set');
+}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SETTINGS ==================== -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="card-title">App Settings &amp; Cloud Sync</div>
+          <div class="card-subtitle">Connected to your Fitness &amp; Nutrition Tracker sheet</div>
+        </div>
+        <button class="btn btn-muted btn-sm" onclick="closeModal('settingsModal')">Close</button>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">GOOGLE APPS SCRIPT WEB APP URL</div>
+        <input type="url" class="input" id="settingScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">GEMINI API KEY (OPTIONAL FOR LIVE PHOTO OCR)</div>
+        <input type="password" class="input" id="settingGeminiKey" placeholder="AIzaSy... (leave blank for built-in smart parser)" />
+      </div>
+
+      <div class="grid-4">
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">KCAL</div>
+          <input type="number" class="input" id="settingCalTarget" value="2500" />
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">PRO (g)</div>
+          <input type="number" class="input" id="settingProTarget" value="200" />
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">CARB (g)</div>
+          <input type="number" class="input" id="settingCarbTarget" value="250" />
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">FAT (g)</div>
+          <input type="number" class="input" id="settingFatTarget" value="78" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="saveSettingsBtn">Save Settings &amp; Test Connection</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: MANAGE FOOD PRESETS ==================== -->
+  <div class="modal-backdrop" id="presetsModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="card-title">Edit One-Tap Presets</div>
+          <div class="card-subtitle">Customize quick-add meals &amp; macros</div>
+        </div>
+        <button class="btn btn-muted btn-sm" onclick="closeModal('presetsModal')">Done</button>
+      </div>
+
+      <div id="presetsEditList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+
+      <div style="border-top:1px solid var(--border-color);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:11px;font-weight:800;color:var(--accent);" id="presetFormTitle">ADD NEW PRESET</div>
+        <input type="hidden" id="editPresetIndex" value="-1" />
+        <div class="grid-2">
+          <input type="text" class="input" id="presetNameInput" placeholder="Preset name" />
+          <select class="input" id="presetMealSelect">
+            <option value="Post-Workout">Post-Workout</option>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Snacks">Snacks</option>
+          </select>
+        </div>
+        <div class="grid-4">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">KCAL</div>
+            <input type="number" class="input" id="presetCalInput" placeholder="0" />
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">PRO (g)</div>
+            <input type="number" class="input" id="presetProInput" placeholder="0" />
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">CARB (g)</div>
+            <input type="number" class="input" id="presetCarbInput" placeholder="0" />
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);">FAT (g)</div>
+            <input type="number" class="input" id="presetFatInput" placeholder="0" />
+          </div>
+        </div>
+        <button class="btn btn-emerald btn-full" id="savePresetItemBtn">Save Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fuel_forge_state_v6';
+
+      const DEFAULT_PRESETS = [
+        { name: 'Whey Isolate + Creatine Shake', cal: 240, pro: 50, carb: 4, fat: 2, meal: 'Post-Workout' },
+        { name: 'Bare Bones Bone Broth (1 pkt)', cal: 50, pro: 10, carb: 2, fat: 0, meal: 'Post-Workout' },
+        { name: 'Greek Yogurt & Blueberries', cal: 220, pro: 24, carb: 22, fat: 3, meal: 'Breakfast' },
+        { name: 'Chicken Street Style Noodles', cal: 610, pro: 46, carb: 64, fat: 18, meal: 'Lunch' },
+        { name: 'Salmon & Roasted Green Beans', cal: 540, pro: 44, carb: 16, fat: 32, meal: 'Dinner' }
+      ];
+
+      // Permanent 7-Day Schedule (4:00 AM Heated Room 85-90°F)
+      const WORKOUT_PLAN = {
+        Mon: {
+          title: 'Monday — Pilates + Upper Strength',
+          blocks: [
+            { id: 'mon_pil', name: 'Apple Fitness+ Pilates', peakMin: 30, peakNote: 'Full core & reformer flow', kcalPerMin: 6.2 },
+            { id: 'mon_str', name: 'Upper Body Strength (Bowflex)', peakMin: 30, peakNote: 'Up to 52.5 lbs + push-up drop sets', kcalPerMin: 7.5 },
+            { id: 'mon_wlk', name: 'Treadmill Walk (5° Incline)', peakMin: 60, peakNote: 'Constant 60m @ 5° incline', kcalPerMin: 8.4 }
+          ]
+        },
+        Tue: {
+          title: 'Tuesday — Power Yoga + Core',
+          blocks: [
+            { id: 'tue_yog', name: 'Apple Fitness+ Yoga', peakMin: 45, peakNote: '45m energetic flow in heat', kcalPerMin: 5.5 },
+            { id: 'tue_cor', name: 'Apple Fitness+ Core', peakMin: 20, peakNote: '20m intense abdominal & plank work', kcalPerMin: 6.0 },
+            { id: 'tue_wlk', name: 'Treadmill Walk (5° Incline)', peakMin: 60, peakNote: 'Constant 60m @ 5° incline', kcalPerMin: 8.4 }
+          ]
+        },
+        Wed: {
+          title: 'Wednesday — Pilates + Lower Strength',
+          blocks: [
+            { id: 'wed_pil', name: 'Apple Fitness+ Pilates', peakMin: 30, peakNote: '30m hip & glute activation', kcalPerMin: 6.2 },
+            { id: 'wed_str', name: 'Lower Body Strength (Bowflex)', peakMin: 30, peakNote: 'Goblet squats, RDLs, lunges (52.5 lbs)', kcalPerMin: 8.0 },
+            { id: 'wed_wlk', name: 'Treadmill Walk (5° Incline)', peakMin: 60, peakNote: 'Constant 60m @ 5° incline', kcalPerMin: 8.4 }
+          ]
+        },
+        Thu: {
+          title: 'Thursday — Power Yoga + Core',
+          blocks: [
+            { id: 'thu_yog', name: 'Apple Fitness+ Yoga', peakMin: 45, peakNote: '45m heated vinyasa', kcalPerMin: 5.5 },
+            { id: 'thu_cor', name: 'Apple Fitness+ Core', peakMin: 20, peakNote: '20m rotational & anti-extension core', kcalPerMin: 6.0 },
+            { id: 'thu_wlk', name: 'Treadmill Walk (5° Incline)', peakMin: 60, peakNote: 'Constant 60m @ 5° incline', kcalPerMin: 8.4 }
+          ]
+        },
+        Fri: {
+          title: 'Friday — Pilates + Upper Strength',
+          blocks: [
+            { id: 'fri_pil', name: 'Apple Fitness+ Pilates', peakMin: 30, peakNote: '30m full-body control', kcalPerMin: 6.2 },
+            { id: 'fri_str', name: 'Upper Body Strength (Bowflex)', peakMin: 30, peakNote: 'Presses, rows & push-up mechanical drops', kcalPerMin: 7.5 },
+            { id: 'fri_wlk', name: 'Treadmill Walk (5° Incline)', peakMin: 60, peakNote: 'Constant 60m @ 5° incline', kcalPerMin: 8.4 }
+          ]
+        },
+        Sat: {
+          title: 'Saturday — Slow Flow Yoga + Core',
+          blocks: [
+            { id: 'sat_yog', name: 'Slow Flow Yoga', peakMin: 45, peakNote: '45m deep tissue & heat recovery', kcalPerMin: 4.5 },
+            { id: 'sat_cor', name: 'Apple Fitness+ Core', peakMin: 20, peakNote: '20m core finisher', kcalPerMin: 5.8 },
+            { id: 'sat_wlk', name: 'Treadmill Walk (5° Incline)', peakMin: 60, peakNote: 'Constant 60m @ 5° incline', kcalPerMin: 8.4 }
+          ]
+        },
+        Sun: {
+          title: 'Sunday — Active Recovery Slow Flow',
+          blocks: [
+            { id: 'sun_yog', name: 'Slow Flow Yoga', peakMin: 45, peakNote: '45m restorative heated stretch', kcalPerMin: 4.2 },
+            { id: 'sun_wlk', name: 'Treadmill Walk (5° Incline)', peakMin: 60, peakNote: 'Constant 60m @ 5° incline', kcalPerMin: 8.4 }
+          ]
+        }
+      };
+
+      const METRIC_META = [
+        { key: 'weight', label: 'Weight', unit: 'lb', tag: 'AH', trend: true },
+        { key: 'bmi', label: 'BMI', unit: '', tag: 'AH', trend: false },
+        { key: 'bodyFat', label: 'Body Fat', unit: '%', tag: 'AH', trend: true },
+        { key: 'fatMass', label: 'Fat Mass', unit: 'lb', tag: 'FD', trend: false },
+        { key: 'muscleRate', label: 'Muscle Rate', unit: '%', tag: 'FD', trend: false },
+        { key: 'muscleMass', label: 'Muscle Mass', unit: 'lb', tag: 'AH', trend: true },
+        { key: 'skeletalMuscle', label: 'Skeletal Muscle', unit: '%', tag: 'FD', trend: true },
+        { key: 'boneMass', label: 'Bone Mass', unit: 'lb', tag: 'AH', trend: false },
+        { key: 'proteinPct', label: 'Protein', unit: '%', tag: 'FD', trend: false },
+        { key: 'proteinMass', label: 'Protein Mass', unit: 'lb', tag: 'FD', trend: false },
+        { key: 'bodyWater', label: 'Body Water', unit: '%', tag: 'AH', trend: true },
+        { key: 'waterWeight', label: 'Water Weight', unit: 'lb', tag: 'FD', trend: false },
+        { key: 'subcutFat', label: 'Subcut. Fat', unit: '%', tag: 'FD', trend: true },
+        { key: 'visceralFat', label: 'Visceral Fat', unit: '', tag: 'FD', trend: true },
+        { key: 'bodyAge', label: 'Body Age', unit: 'yr', tag: 'FD', trend: false },
+        { key: 'bmr', label: 'BMR', unit: 'kcal', tag: 'FD', trend: true },
+        { key: 'fatFreeWeight', label: 'Fat-Free Wt', unit: 'lb', tag: 'FD', trend: false },
+        { key: 'idealWeight', label: 'Ideal Weight', unit: 'lb', tag: 'FD', trend: false }
+      ];
+
+      function generateSampleHistory() {
+        const list = [];
+        const now = new Date();
+        for (let i = 29; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const iso = d.toISOString().slice(0, 10);
+          const prog = (29 - i) / 29;
+          const wave = Math.sin(i * 0.7) * 0.35;
+          const weight = +(180.4 - prog * 4.2 + wave).toFixed(1);
+          const bodyFat = +(13.8 - prog * 1.4 + wave * 0.15).toFixed(1);
+          const muscleMass = +(142.3 + prog * 1.7 - wave * 0.1).toFixed(1);
+          list.push({
+            date: iso,
+            weight,
+            bmi: +(weight / 7.56).toFixed(1),
+            bodyFat,
+            fatMass: +(weight * (bodyFat / 100)).toFixed(1),
+            muscleRate: +(80.4 + prog * 1.3).toFixed(1),
+            muscleMass,
+            skeletalMuscle: +(49.1 + prog * 1.1).toFixed(1),
+            boneMass: 10.4,
+            proteinPct: +(17.1 + prog * 0.4).toFixed(1),
+            proteinMass: +(weight * 0.175).toFixed(1),
+            bodyWater: +(63.1 + prog * 1.1).toFixed(1),
+            waterWeight: +(weight * 0.642).toFixed(1),
+            subcutFat: +(9.8 - prog * 0.9).toFixed(1),
+            visceralFat: +(4.5 - prog * 0.5).toFixed(1),
+            bodyAge: 43,
+            bmr: Math.round(1865 + prog * 17),
+            fatFreeWeight: +(weight - weight * (bodyFat / 100)).toFixed(1),
+            idealWeight: 166.0
+          });
+        }
+        return list;
+      }
+
+      const DEFAULT_STATE = {
+        settings: {
+          scriptUrl: '',
+          geminiKey: '',
+          calTarget: 2500,
+          proTarget: 200,
+          carbTarget: 250,
+          fatTarget: 78
+        },
+        presets: JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
+        dayCalOverride: null,
+        selectedMeal: 'Post-Workout',
+        logDate: new Date().toISOString().slice(0, 10),
+        foods: [
+          { id: 1, date: new Date().toISOString().slice(0, 10), meal: 'Post-Workout', name: 'Whey Isolate Shake (2 scoops)', cal: 240, pro: 50, carb: 4, fat: 2 },
+          { id: 2, date: new Date().toISOString().slice(0, 10), meal: 'Lunch', name: 'Chicken Street Style Noodles', cal: 610, pro: 46, carb: 64, fat: 18 },
+          { id: 3, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10), meal: 'Post-Workout', name: 'Whey Isolate + Creatine Shake', cal: 240, pro: 50, carb: 4, fat: 2 },
+          { id: 4, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10), meal: 'Breakfast', name: '4 Eggs & Sourdough Toast', cal: 430, pro: 28, carb: 32, fat: 20 },
+          { id: 5, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10), meal: 'Dinner', name: '10 oz Ribeye & Asparagus', cal: 790, pro: 66, carb: 8, fat: 54 }
+        ],
+        selectedDay: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()],
+        checkedBlocks: {},
+        customDurations: {},
+        customBlocks: {},
+        watchActiveBurn: 0,
+        roomTemp: 88,
+        timeframeDays: 14,
+        selectedMetric: 'weight',
+        bodyHistory: generateSampleHistory(),
+        latestSegments: {
+          rows: [
+            { name: 'Left Arm', muscle: '9.0 lb (113.0%)', fat: '0.7 lb (46.4%)', status: 'Standard' },
+            { name: 'Right Arm', muscle: '9.0 lb (112.9%)', fat: '0.7 lb (47.5%)', status: 'Standard' },
+            { name: 'Trunk', muscle: '68.1 lb (110.0%)', fat: '11.0 lb (112.3%)', status: 'Standard' },
+            { name: 'Left Leg', muscle: '25.6 lb (118.8%)', fat: '3.7 lb (88.6%)', status: 'Excellent' },
+            { name: 'Right Leg', muscle: '25.6 lb (118.7%)', fat: '3.7 lb (88.1%)', status: 'Excellent' }
+          ],
+          balance: [
+            { label: 'Upper Limbs', value: 'Balanced', ok: true },
+            { label: 'Lower Limbs', value: 'Balanced', ok: true },
+            { label: 'Trunk', value: 'Slightly unbalanced', ok: false }
+          ]
+        }
+      };
+
+      let state = loadState();
+      let pendingFoodImageBase64 = null;
+      let pendingFitdaysImageBase64 = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+      }
+
+      function updateSyncBadge(mode, text) {
+        const dot = document.getElementById('syncDot');
+        const lbl = document.getElementById('syncText');
+        dot.className = 'dot ' + (mode || '');
+        lbl.textContent = text;
+      }
+
+      async function pushToSheet(payload) {
+        const url = (state.settings.scriptUrl || '').trim();
+        if (!url) {
+          updateSyncBadge('', 'Local Saved');
+          return;
+        }
+        updateSyncBadge('busy', 'Syncing...');
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ date: new Date().toISOString().slice(0, 10) }, payload))
+          });
+          updateSyncBadge('ok', 'Synced');
+        } catch (err) {
+          updateSyncBadge('', 'Sync Queued');
+        }
+      }
+
+      function getEffectiveCalTarget() {
+        return Number(state.settings.calTarget) || 2500;
+      }
+
+      function getTodayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function formatShortDate(iso) {
+        if (iso === getTodayStr()) return "Today's Food Log";
+        const parts = iso.split('-');
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return 'Food Log — ' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      // ==================== RENDER DIARY ====================
+      function renderDiary() {
+        const activeDate = state.logDate || getTodayStr();
+        const dayFoods = state.foods.filter((f) => (f.date || getTodayStr()) === activeDate);
+
+        const totals = dayFoods.reduce(
+          (acc, f) => {
+            acc.cal += Number(f.cal) || 0;
+            acc.pro += Number(f.pro) || 0;
+            acc.carb += Number(f.carb) || 0;
+            acc.fat += Number(f.fat) || 0;
+            return acc;
+          },
+          { cal: 0, pro: 0, carb: 0, fat: 0 }
+        );
+
+        const target = getEffectiveCalTarget();
+        const remaining = target - totals.cal;
+        const pct = Math.min(1, Math.max(0, totals.cal / target));
+        const circ = 339.29;
+        const ring = document.getElementById('calRingCircle');
+        ring.style.strokeDashoffset = (circ * (1 - pct)).toFixed(2);
+        ring.style.stroke = remaining < 0 ? 'var(--rose)' : 'var(--accent)';
+
+        document.getElementById('targetBadge').textContent = target.toLocaleString() + ' kcal';
+        document.getElementById('calTargetSub').textContent = activeDate === getTodayStr()
+          ? 'Persistent daily goal (tap badge to update)'
+          : `Viewing ${activeDate} • Tap Today below to return`;
+        document.getElementById('calTargetDisplay').textContent = target.toLocaleString() + ' kcal';
+        document.getElementById('calConsumedDisplay').textContent = Math.round(totals.cal).toLocaleString() + ' kcal';
+        document.getElementById('calRemainingVal').textContent = Math.abs(Math.round(remaining)).toLocaleString();
+        document.getElementById('calRemainingLbl').textContent = remaining >= 0 ? 'Remaining' : 'Over Target';
+        document.getElementById('watchBurnBadge').textContent = Math.round(state.watchActiveBurn || 0) + ' kcal';
+
+        // Macros
+        const macroCirc = 175.93;
+        const setMacro = (ringId, valId, subId, val, max) => {
+          const p = Math.min(1, Math.max(0, val / (max || 1)));
+          document.getElementById(ringId).style.strokeDashoffset = (macroCirc * (1 - p)).toFixed(2);
+          document.getElementById(valId).textContent = Math.round(val) + 'g';
+          document.getElementById(subId).textContent = Math.round(val) + ' / ' + max + 'g';
+        };
+        setMacro('proRing', 'proVal', 'proSub', totals.pro, state.settings.proTarget);
+        setMacro('carbRing', 'carbVal', 'carbSub', totals.carb, state.settings.carbTarget);
+        setMacro('fatRing', 'fatVal', 'fatSub', totals.fat, state.settings.fatTarget);
+
+        // Category pills
+        document.querySelectorAll('#mealCategoryPills .pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.meal === state.selectedMeal);
+        });
+
+        // Presets
+        const presetWrap = document.getElementById('presetPills');
+        presetWrap.innerHTML = '';
+        (state.presets || DEFAULT_PRESETS).forEach((p) => {
+          const b = document.createElement('button');
+          b.className = 'pill';
+          b.textContent = '+ ' + p.name.split(' (')[0] + ' (' + p.cal + ')';
+          b.onclick = () => addFoodEntry(p.name, p.cal, p.pro, p.carb, p.fat, p.meal || state.selectedMeal);
+          presetWrap.appendChild(b);
+        });
+
+        // Grouped Food Log for activeDate
+        document.getElementById('foodLogHeaderTitle').textContent = formatShortDate(activeDate);
+        document.getElementById('todayLogDayBtn').style.opacity = activeDate === getTodayStr() ? '0.5' : '1';
+        const container = document.getElementById('mealLogContainer');
+        document.getElementById('foodCountLabel').textContent = dayFoods.length + (dayFoods.length === 1 ? ' item' : ' items');
+        const meals = ['Post-Workout', 'Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+        container.innerHTML = '';
+
+        meals.forEach((mealName) => {
+          const items = dayFoods.filter((f) => f.meal === mealName);
+          if (!items.length) return;
+          const subCal = items.reduce((s, x) => s + Number(x.cal || 0), 0);
+          const grp = document.createElement('div');
+          grp.className = 'meal-group';
+          grp.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+            <span>${mealName}</span><span style="color:var(--text-muted);">${Math.round(subCal)} kcal</span>
+          </div>`;
+
+          items.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'meal-row';
+            row.innerHTML = `
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+                <div style="font-size:11px;color:var(--text-muted);font-weight:600;">${item.cal} kcal • ${item.pro}P / ${item.carb}C / ${item.fat}F</div>
+              </div>
+              <button class="del-btn" aria-label="Delete item">✕</button>
+            `;
+            row.querySelector('.del-btn').onclick = () => {
+              state.foods = state.foods.filter((x) => x.id !== item.id);
+              saveState();
+              renderDiary();
+              showToast('Removed food item');
+            };
+            grp.appendChild(row);
+          });
+          container.appendChild(grp);
+        });
+
+        if (!dayFoods.length) {
+          container.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px 0;">No foods logged for ${activeDate}. Tap a preset or scan a meal above.</div>`;
+        }
+      }
+
+      function addFoodEntry(name, cal, pro, carb, fat, meal) {
+        if (!name || !cal) {
+          showToast('Enter a food name and calories');
+          return;
+        }
+        const targetDate = state.logDate || getTodayStr();
+        const entry = {
+          id: Date.now() + Math.random(),
+          date: targetDate,
+          meal: meal || state.selectedMeal,
+          name: String(name).trim(),
+          cal: Number(cal) || 0,
+          pro: Number(pro) || 0,
+          carb: Number(carb) || 0,
+          fat: Number(fat) || 0
+        };
+        state.foods.push(entry);
+        saveState();
+        renderDiary();
+        showToast('Logged ' + entry.name);
+        pushToSheet({
+          type: 'meal',
+          date: targetDate,
+          dailyTarget: getEffectiveCalTarget(),
+          calories: entry.cal,
+          protein: entry.pro,
+          carbs: entry.carb,
+          fat: entry.fat,
+          note: `${entry.meal}: ${entry.name}`
+        });
+      }
+
+      function renderPresetsModal() {
+        const list = document.getElementById('presetsEditList');
+        list.innerHTML = '';
+        (state.presets || []).forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'meal-row';
+          row.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+              <div style="font-size:10px;color:var(--text-muted);">${p.meal} • ${p.cal} kcal (${p.pro}P/${p.carb}C/${p.fat}F)</div>
+            </div>
+            <button type="button" class="btn btn-muted btn-sm" data-edit="${idx}" style="padding:4px 8px;font-size:10px;">Edit</button>
+            <button type="button" class="del-btn" data-del="${idx}" aria-label="Delete preset">✕</button>
+          `;
+          row.querySelector('[data-edit]').onclick = () => {
+            document.getElementById('editPresetIndex').value = String(idx);
+            document.getElementById('presetFormTitle').textContent = 'EDITING PRESET';
+            document.getElementById('presetNameInput').value = p.name;
+            document.getElementById('presetMealSelect').value = p.meal || 'Post-Workout';
+            document.getElementById('presetCalInput').value = p.cal;
+            document.getElementById('presetProInput').value = p.pro;
+            document.getElementById('presetCarbInput').value = p.carb;
+            document.getElementById('presetFatInput').value = p.fat;
+          };
+          row.querySelector('[data-del]').onclick = () => {
+            state.presets.splice(idx, 1);
+            saveState();
+            renderPresetsModal();
+            renderDiary();
+            showToast('Preset deleted');
+          };
+          list.appendChild(row);
+        });
+      }
+
+      // ==================== RENDER WORKOUTS ====================
+      function getDayBlocks(dayKey) {
+        const base = WORKOUT_PLAN[dayKey].blocks || [];
+        const extras = (state.customBlocks && state.customBlocks[dayKey]) || [];
+        return base.concat(extras);
+      }
+
+      function getBlockDuration(dayKey, blk) {
+        const key = `${dayKey}_${blk.id}`;
+        if (state.customDurations && state.customDurations[key] !== undefined) {
+          return Math.max(0, Number(state.customDurations[key]) || 0);
+        }
+        return blk.peakMin;
+      }
+
+      function setBlockDuration(dayKey, blkId, mins) {
+        if (!state.customDurations) state.customDurations = {};
+        const clamped = Math.max(0, Math.min(240, Math.round(Number(mins) || 0)));
+        state.customDurations[`${dayKey}_${blkId}`] = clamped;
+        saveState();
+        renderWorkouts();
+      }
+
+      function renderWorkouts() {
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const dayPills = document.getElementById('daySelectorPills');
+        dayPills.innerHTML = '';
+        days.forEach((d) => {
+          const b = document.createElement('button');
+          b.className = 'pill' + (d === state.selectedDay ? ' active' : '');
+          b.textContent = d;
+          b.onclick = () => {
+            state.selectedDay = d;
+            saveState();
+            renderWorkouts();
+          };
+          dayPills.appendChild(b);
+        });
+
+        const plan = WORKOUT_PLAN[state.selectedDay];
+        document.getElementById('workoutDayTitle').textContent = plan.title;
+
+        const checklist = document.getElementById('workoutChecklist');
+        checklist.innerHTML = '';
+        let plannedMins = 0;
+        let completedMins = 0;
+        let estBurn = 0;
+
+        const dayBlocks = getDayBlocks(state.selectedDay);
+        dayBlocks.forEach((blk) => {
+          const mins = getBlockDuration(state.selectedDay, blk);
+          const note = blk.peakNote;
+          const burn = Math.round(mins * (blk.kcalPerMin || 6.5) * 1.08);
+          plannedMins += mins;
+
+          const key = `${state.selectedDay}_${blk.id}`;
+          const checked = !!state.checkedBlocks[key];
+          if (checked) {
+            completedMins += mins;
+            estBurn += burn;
+          }
+
+          const row = document.createElement('div');
+          row.className = 'check-item';
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+              <input type="checkbox" ${checked ? 'checked' : ''} aria-label="Complete ${escapeHtml(blk.name)}" />
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(blk.name)}</div>
+                <div style="font-size:10px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(note)} • ~${burn} kcal</div>
+              </div>
+            </div>
+            <div class="dur-stepper" title="Adjust duration in 5-minute increments">
+              <button type="button" class="dur-step-btn" data-delta="-5" aria-label="Decrease 5 minutes">−</button>
+              <input type="number" class="dur-num-input" value="${mins}" min="0" max="240" inputmode="numeric" aria-label="Minutes" />
+              <span style="font-size:10px;font-weight:700;color:#94a3b8;padding-right:2px;">m</span>
+              <button type="button" class="dur-step-btn" data-delta="5" aria-label="Increase 5 minutes">+</button>
+            </div>
+          `;
+          row.querySelector('input[type="checkbox"]').onchange = (e) => {
+            state.checkedBlocks[key] = e.target.checked;
+            saveState();
+            renderWorkouts();
+          };
+          row.querySelectorAll('.dur-step-btn').forEach((btn) => {
+            btn.onclick = () => {
+              const delta = Number(btn.dataset.delta);
+              setBlockDuration(state.selectedDay, blk.id, mins + delta);
+            };
+          });
+          row.querySelector('.dur-num-input').onchange = (e) => {
+            setBlockDuration(state.selectedDay, blk.id, e.target.value);
+          };
+          checklist.appendChild(row);
+        });
+
+        document.getElementById('actualMinsVal').textContent = `${completedMins} / ${plannedMins}m`;
+        document.getElementById('estBurnVal').textContent = `${estBurn} kcal`;
+
+        const watchInput = document.getElementById('watchBurnInput');
+        if (!watchInput.value) {
+          watchInput.placeholder = estBurn > 0 ? `${estBurn} (auto-sum)` : 'Auto-summed from checked blocks';
+        }
+
+        // Weekly Blueprint List
+        const bp = document.getElementById('weeklyBlueprintList');
+        bp.innerHTML = '';
+        days.forEach((d) => {
+          const blocks = getDayBlocks(d);
+          const summary = blocks
+            .map((b) => `${getBlockDuration(d, b)}m ${b.name.replace('Apple Fitness+ ', '').replace(' (5° Incline)', '')}`)
+            .join(' + ');
+          const row = document.createElement('div');
+          row.className = 'split-row';
+          row.innerHTML = `
+            <strong style="width:36px;color:var(--accent);flex-shrink:0;">${d}</strong>
+            <span style="flex:1;color:var(--text-sub);">${summary}</span>
+          `;
+          bp.appendChild(row);
+        });
+      }
+
+      // ==================== RENDER BODY & TRENDS ====================
+      function renderBody() {
+        // Timeframe pills
+        document.querySelectorAll('#timeframePills .pill').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.tf) === Number(state.timeframeDays));
+        });
+
+        // Metric pills
+        const metricWrap = document.getElementById('metricPills');
+        metricWrap.innerHTML = '';
+        METRIC_META.filter((m) => m.trend).forEach((m) => {
+          const b = document.createElement('button');
+          b.className = 'pill' + (m.key === state.selectedMetric ? ' active' : '');
+          b.textContent = m.label;
+          b.onclick = () => {
+            state.selectedMetric = m.key;
+            saveState();
+            renderBody();
+          };
+          metricWrap.appendChild(b);
+        });
+
+        const meta = METRIC_META.find((m) => m.key === state.selectedMetric) || METRIC_META[0];
+        document.getElementById('trendChartTitle').textContent = `${meta.label} Trend`;
+
+        const sliceCount = Math.min(state.bodyHistory.length, Number(state.timeframeDays) || 14);
+        const series = state.bodyHistory.slice(-sliceCount);
+        const vals = series.map((r) => Number(r[meta.key])).filter((v) => !isNaN(v));
+
+        if (vals.length) {
+          const min = Math.min(...vals);
+          const max = Math.max(...vals);
+          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+          const dec = meta.key === 'bmr' ? 0 : 1;
+          document.getElementById('trendMinVal').textContent = min.toFixed(dec) + (meta.unit ? ' ' + meta.unit : '');
+          document.getElementById('trendAvgVal').textContent = avg.toFixed(dec) + (meta.unit ? ' ' + meta.unit : '');
+          document.getElementById('trendMaxVal').textContent = max.toFixed(dec) + (meta.unit ? ' ' + meta.unit : '');
+        }
+
+        drawTrendSvg(series, meta);
+
+        // Latest 18 Metrics Grid
+        const latest = state.bodyHistory[state.bodyHistory.length - 1] || {};
+        document.getElementById('latestWeighInDate').textContent = `Latest: ${latest.date || 'Today'} • 18 Metrics`;
+        const grid = document.getElementById('all18MetricsGrid');
+        grid.innerHTML = '';
+        METRIC_META.forEach((m) => {
+          const v = latest[m.key] !== undefined ? latest[m.key] : '—';
+          const tile = document.createElement('div');
+          tile.className = 'mini-metric-tile';
+          tile.innerHTML = `
+            <span class="tag-badge ${m.tag === 'AH' ? 'tag-ah' : 'tag-fd'}">${m.tag}</span>
+            <div class="mini-metric-lbl">${m.label}</div>
+            <div class="mini-metric-val">${v}${m.unit ? '<span style="font-size:10px;font-weight:600;color:var(--text-muted);"> ' + m.unit + '</span>' : ''}</div>
+          `;
+          grid.appendChild(tile);
+        });
+
+        // Segments Table
+        const tbody = document.getElementById('segmentsTableBody');
+        tbody.innerHTML = '';
+        state.latestSegments.rows.forEach((r) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.name}</td>
+            <td>${r.muscle}</td>
+            <td>${r.fat}</td>
+            <td style="color:${r.status === 'Excellent' ? '#10b981' : 'var(--accent)'};">${r.status}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const balRow = document.getElementById('balanceEvalRow');
+        balRow.innerHTML = '';
+        state.latestSegments.balance.forEach((b) => {
+          const d = document.createElement('div');
+          d.className = 'stat-tile';
+          d.style.textAlign = 'center';
+          d.innerHTML = `
+            <div class="stat-tile-lbl">${b.label}</div>
+            <div style="font-size:11px;font-weight:800;margin-top:3px;color:${b.ok ? '#10b981' : '#f59e0b'};">${b.value}</div>
+          `;
+          balRow.appendChild(d);
+        });
+      }
+
+      function drawTrendSvg(series, meta) {
+        const svg = document.getElementById('trendSvg');
+        const W = 360, H = 165, padL = 16, padR = 16, padT = 22, padB = 26;
+        if (!series.length) {
+          svg.innerHTML = '';
+          return;
+        }
+        const vals = series.map((s) => Number(s[meta.key]) || 0);
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        const span = max - min || 1;
+
+        const pts = vals.map((v, idx) => {
+          const x = padL + (series.length === 1 ? (W - padL - padR) / 2 : (idx / (series.length - 1)) * (W - padL - padR));
+          const y = padT + (1 - (v - min) / span) * (H - padT - padB);
+          return { x, y, v, date: series[idx].date };
+        });
+
+        const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const area = `${pts[0].x.toFixed(1)},${H - padB} ${poly} ${pts[pts.length - 1].x.toFixed(1)},${H - padB}`;
+        const last = pts[pts.length - 1];
+        const first = pts[0];
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7" stop-opacity="0.32"></stop>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.0"></stop>
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-color)" stroke-width="1"></line>
+          <polygon points="${area}" fill="url(#areaGrad)"></polygon>
+          <polyline fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${poly}"></polyline>
+          ${pts.map((p, i) => (i === pts.length - 1 || pts.length <= 14 ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === pts.length - 1 ? 4.5 : 2.6}" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"></circle>` : '')).join('')}
+          <text x="${first.x.toFixed(1)}" y="${H - 8}" font-size="9" fill="var(--text-muted)" font-weight="700">${first.date.slice(5)}</text>
+          <text x="${last.x.toFixed(1)}" y="${H - 8}" font-size="9" fill="var(--text-muted)" font-weight="700" text-anchor="end">${last.date.slice(5)}</text>
+          <text x="${last.x.toFixed(1)}" y="${Math.max(13, last.y - 8).toFixed(1)}" font-size="10" fill="var(--accent)" font-weight="800" text-anchor="end">${last.v}${meta.unit}</text>
+        `;
+      }
+
+      // ==================== AI FOOD SCANNER & CONVERSATIONAL REFINEMENT ====================
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      window.closeModal = function (id) { document.getElementById(id).classList.remove('open'); };
+
+      function populateAiReview(name, cal, pro, carb, fat, statusText) {
+        document.getElementById('aiRevName').value = name;
+        document.getElementById('aiRevCal').value = Math.round(cal || 0);
+        document.getElementById('aiRevPro').value = Math.round(pro || 0);
+        document.getElementById('aiRevCarb').value = Math.round(carb || 0);
+        document.getElementById('aiRevFat').value = Math.round(fat || 0);
+        if (statusText) {
+          document.getElementById('aiReviewStatus').textContent = statusText;
+        }
+      }
+
+      async function runAiFoodAnalysis() {
+        const promptText = document.getElementById('aiFoodPromptInput').value.trim();
+        const apiKey = (state.settings.geminiKey || '').trim();
+        const statusEl = document.getElementById('aiReviewStatus');
+
+        // Conversational adjustment on existing review fields if no new image is being analyzed
+        const curName = document.getElementById('aiRevName').value.trim();
+        const curCal = Number(document.getElementById('aiRevCal').value) || 0;
+        const curPro = Number(document.getElementById('aiRevPro').value) || 0;
+        const curCarb = Number(document.getElementById('aiRevCarb').value) || 0;
+        const curFat = Number(document.getElementById('aiRevFat').value) || 0;
+
+        if (!apiKey) {
+          const ozMatch = promptText.match(/(\d+(?:\.\d+)?)\s*oz/i);
+          if (ozMatch && curCal > 0 && curName.match(/(\d+(?:\.\d+)?)\s*oz/i)) {
+            const oldOz = parseFloat(curName.match(/(\d+(?:\.\d+)?)\s*oz/i)[1]);
+            const newOz = parseFloat(ozMatch[1]);
+            if (oldOz > 0 && newOz > 0) {
+              const ratio = newOz / oldOz;
+              const updatedName = curName.replace(/(\d+(?:\.\d+)?)\s*oz/i, `${newOz} oz`);
+              populateAiReview(updatedName, curCal * ratio, curPro * ratio, curCarb * ratio, curFat * ratio, `ADJUSTED PORTION TO ${newOz} OZ — CONFIRM BELOW`);
+              document.getElementById('aiFoodPromptInput').value = '';
+              return;
+            }
+          }
+          if (pendingFoodImageBase64) {
+            populateAiReview(promptText || 'Scanned Meal / Nutrition Label', 480, 38, 42, 16, 'PHOTO CAPTURED — CONFIRM OR EDIT ESTIMATES BELOW');
+          } else if (promptText) {
+            const lower = promptText.toLowerCase();
+            if (lower.includes('egg')) populateAiReview(promptText, 280, 24, 2, 20, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
+            else if (lower.includes('steak') || lower.includes('ribeye')) populateAiReview(promptText, 680, 54, 0, 50, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
+            else if (lower.includes('shake') || lower.includes('protein')) populateAiReview(promptText, 240, 48, 5, 3, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
+            else populateAiReview(promptText, 450, 35, 40, 15, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
+          } else {
+            showToast('Take a photo or describe the food first');
+          }
+          return;
+        }
+
+        statusEl.textContent = 'ANALYZING WITH GEMINI...';
+        try {
+          const parts = [];
+          const instruction = curCal > 0 && promptText
+            ? `Current food item: "${curName}" (${curCal} kcal, ${curPro}g protein, ${curCarb}g carbs, ${curFat}g fat). User adjustment/note: "${promptText}". Recalculate accurately and respond ONLY with valid JSON: {"name":"...","cal":0,"pro":0,"carb":0,"fat":0}.`
+            : `Estimate calories and macros (protein, carbs, fat in grams) for this food/nutrition label. Note: "${promptText || 'Analyze image'}". Respond ONLY with valid JSON: {"name":"...","cal":0,"pro":0,"carb":0,"fat":0}.`;
+          parts.push({ text: instruction });
+          if (pendingFoodImageBase64) {
+            parts.push({ inlineData: { mimeType: 'image/jpeg', data: pendingFoodImageBase64 } });
+          }
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }] })
+          });
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            populateAiReview(parsed.name || promptText || 'Scanned Food', parsed.cal, parsed.pro, parsed.carb, parsed.fat, 'GEMINI ESTIMATE READY — EDIT OR CONFIRM');
+            document.getElementById('aiFoodPromptInput').value = '';
+          } else {
+            statusEl.textContent = 'COULD NOT PARSE — EDIT MANUALLY BELOW';
+          }
+        } catch (err) {
+          statusEl.textContent = 'NETWORK ERROR — EDIT MANUALLY BELOW';
+        }
+      }
+
+      // ==================== FITDAYS CLIPBOARD IMAGE IMPORTER ====================
+      function buildFitdaysReviewForm(dataObj) {
+        const fields = [
+          { key: 'weight', label: 'Weight (lb)' },
+          { key: 'bodyFat', label: 'Body Fat (%)' },
+          { key: 'muscleMass', label: 'Muscle Mass (lb)' },
+          { key: 'skeletalMuscle', label: 'Skeletal Mus. (%)' },
+          { key: 'bodyWater', label: 'Body Water (%)' },
+          { key: 'visceralFat', label: 'Visceral Fat' },
+          { key: 'subcutFat', label: 'Subcut. Fat (%)' },
+          { key: 'bmr', label: 'BMR (kcal)' },
+          { key: 'bodyAge', label: 'Body Age' }
+        ];
+        const wrap = document.getElementById('fitdaysReviewInputs');
+        wrap.innerHTML = '';
+        fields.forEach((f) => {
+          const div = document.createElement('div');
+          div.innerHTML = `
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:2px;">${f.label}</div>
+            <input type="number" step="0.1" class="input" data-fdkey="${f.key}" value="${dataObj[f.key] ?? ''}" />
+          `;
+          wrap.appendChild(div);
+        });
+        window._pendingFitdaysFull = Object.assign({}, dataObj);
+      }
+
+      function applySampleFitdaysReport() {
+        const sample = {
+          date: new Date().toISOString().slice(0, 10),
+          weight: 176.2,
+          bmi: 23.3,
+          bodyFat: 12.4,
+          fatMass: 21.8,
+          muscleRate: 81.7,
+          muscleMass: 144.0,
+          skeletalMuscle: 50.2,
+          boneMass: 10.4,
+          proteinPct: 17.5,
+          proteinMass: 30.9,
+          bodyWater: 64.2,
+          waterWeight: 113.1,
+          subcutFat: 8.9,
+          visceralFat: 4.0,
+          bodyAge: 43,
+          bmr: 1882,
+          fatFreeWeight: 154.4,
+          idealWeight: 166.0
+        };
+        buildFitdaysReviewForm(sample);
+        return sample;
+      }
+
+      async function handleFitdaysImageBlob(blob, sourceLabel) {
+        if (!blob) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = reader.result;
+          pendingFitdaysImageBase64 = String(dataUrl).split(',')[1];
+
+          // Show immediate inline confirmation banner + thumbnail on the Body tab
+          const inlineBox = document.getElementById('clipboardInlineStatus');
+          const inlineThumb = document.getElementById('clipboardInlineThumb');
+          const inlineText = document.getElementById('clipboardStatusText');
+          const pasteLbl = document.getElementById('pasteBtnLabel');
+          if (inlineBox && inlineThumb && inlineText) {
+            inlineThumb.src = dataUrl;
+            inlineText.textContent = `✓ Image received (${sourceLabel})`;
+            inlineBox.style.display = 'flex';
+          }
+          if (pasteLbl) {
+            pasteLbl.textContent = '✓ Report Image Pasted — Tap to Re-Paste';
+          }
+
+          const prevImg = document.getElementById('fitdaysPreviewImg');
+          prevImg.src = dataUrl;
+          prevImg.style.display = 'block';
+
+          const baseSample = applySampleFitdaysReport();
+          openModal('fitdaysModal');
+
+          const statusEl = document.getElementById('fitdaysParseStatus');
+          const apiKey = (state.settings.geminiKey || '').trim();
+          if (!apiKey) {
+            statusEl.textContent = `Loaded pasted image (${sourceLabel}) — verify or adjust values below (add Gemini API key in Settings for automatic OCR).`;
+            return;
+          }
+
+          statusEl.textContent = 'Reading all 18 Fitdays metrics & body segments with Gemini Vision...';
+          try {
+            const prompt = `Extract all 18 measurement values and body segments from this Fitdays smart scale report screenshot.
+Return ONLY valid JSON with these exact keys:
+{"weight":0,"bmi":0,"bodyFat":0,"fatMass":0,"muscleRate":0,"muscleMass":0,"skeletalMuscle":0,"boneMass":0,"proteinPct":0,"proteinMass":0,"bodyWater":0,"waterWeight":0,"subcutFat":0,"visceralFat":0,"bodyAge":0,"bmr":0,"fatFreeWeight":0,"idealWeight":0}`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: prompt },
+                    { inlineData: { mimeType: blob.type || 'image/png', data: pendingFitdaysImageBase64 } }
+                  ]
+                }]
+              })
+            });
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              const extracted = Object.assign({}, baseSample, JSON.parse(jsonMatch[0]));
+              buildFitdaysReviewForm(extracted);
+              statusEl.textContent = 'Gemini extracted all 18 metrics from your Fitdays screenshot — review & save!';
+            } else {
+              statusEl.textContent = 'Image pasted — confirm values below before saving.';
+            }
+          } catch (err) {
+            statusEl.textContent = 'Image pasted — confirm values below before saving.';
+          }
+        };
+        reader.readAsDataURL(blob);
+      }
+
+      async function triggerClipboardImageRead() {
+        const pasteLbl = document.getElementById('pasteBtnLabel');
+        if (pasteLbl) pasteLbl.textContent = 'Reading Clipboard...';
+        try {
+          if (navigator.clipboard && navigator.clipboard.read) {
+            const items = await navigator.clipboard.read();
+            for (const item of items) {
+              const imgType = item.types.find((t) => t.startsWith('image/'));
+              if (imgType) {
+                const blob = await item.getType(imgType);
+                await handleFitdaysImageBlob(blob, 'Clipboard');
+                return;
+              }
+            }
+            if (pasteLbl) pasteLbl.textContent = 'Paste Copied Fitdays Report Image';
+            showToast('No image found in clipboard — copy report in Fitdays first');
+          } else {
+            if (pasteLbl) pasteLbl.textContent = 'Paste Copied Fitdays Report Image';
+            openModal('fitdaysModal');
+            showToast('Press Cmd/Ctrl+V or pick file');
+          }
+        } catch (err) {
+          if (pasteLbl) pasteLbl.textContent = 'Paste Copied Fitdays Report Image';
+          openModal('fitdaysModal');
+          showToast('Tap inside modal & press Paste, or Pick File');
+        }
+      }
+
+      // ==================== EVENT WIRING ====================
+      function init() {
+        const now = new Date();
+        document.getElementById('todayLabel').textContent = now.toLocaleDateString('en-US', {
+          weekday: 'short', month: 'short', day: 'numeric'
+        });
+
+        if (state.settings.scriptUrl) {
+          updateSyncBadge('ok', 'Sheet Linked');
+        }
+
+        // Bottom Tabs
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+          tab.onclick = () => {
+            document.querySelectorAll('.nav-tab').forEach((t) => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+            document.getElementById('view-' + tab.dataset.tab).classList.add('active');
+          };
+        });
+
+        // Meal category selection
+        document.querySelectorAll('#mealCategoryPills .pill').forEach((btn) => {
+          btn.onclick = () => {
+            state.selectedMeal = btn.dataset.meal;
+            saveState();
+            renderDiary();
+          };
+        });
+
+        // Inline Persistent Calorie Target Editor
+        document.getElementById('toggleCalOverrideBtn').onclick = () => {
+          const row = document.getElementById('calOverrideRow');
+          const isOpen = row.style.display !== 'none';
+          if (isOpen) {
+            row.style.display = 'none';
+          } else {
+            document.getElementById('dayCalOverrideInput').value = getEffectiveCalTarget();
+            row.style.display = 'flex';
+            document.getElementById('dayCalOverrideInput').focus();
+          }
+        };
+        document.getElementById('applyDayCalBtn').onclick = () => {
+          const val = Number(document.getElementById('dayCalOverrideInput').value);
+          if (val && val >= 500) {
+            state.settings.calTarget = Math.round(val);
+            state.dayCalOverride = null;
+            saveState();
+            renderDiary();
+            document.getElementById('calOverrideRow').style.display = 'none';
+            showToast(`Calorie goal updated to ${state.settings.calTarget.toLocaleString()} kcal`);
+          } else {
+            showToast('Enter a valid calorie target');
+          }
+        };
+        document.getElementById('resetDayCalBtn').onclick = () => {
+          document.getElementById('calOverrideRow').style.display = 'none';
+        };
+
+        // Presets Editor Modal
+        document.getElementById('openPresetsModalBtn').onclick = () => {
+          document.getElementById('editPresetIndex').value = '-1';
+          document.getElementById('presetFormTitle').textContent = 'ADD NEW PRESET';
+          ['presetNameInput', 'presetCalInput', 'presetProInput', 'presetCarbInput', 'presetFatInput'].forEach((id) => {
+            document.getElementById(id).value = '';
+          });
+          renderPresetsModal();
+          openModal('presetsModal');
+        };
+        document.getElementById('savePresetItemBtn').onclick = () => {
+          const name = document.getElementById('presetNameInput').value.trim();
+          const cal = Number(document.getElementById('presetCalInput').value) || 0;
+          if (!name || !cal) {
+            showToast('Enter preset name and calories');
+            return;
+          }
+          const item = {
+            name,
+            meal: document.getElementById('presetMealSelect').value || 'Post-Workout',
+            cal,
+            pro: Number(document.getElementById('presetProInput').value) || 0,
+            carb: Number(document.getElementById('presetCarbInput').value) || 0,
+            fat: Number(document.getElementById('presetFatInput').value) || 0
+          };
+          const editIdx = Number(document.getElementById('editPresetIndex').value);
+          if (!state.presets) state.presets = [];
+          if (editIdx >= 0 && editIdx < state.presets.length) {
+            state.presets[editIdx] = item;
+          } else {
+            state.presets.push(item);
+          }
+          document.getElementById('editPresetIndex').value = '-1';
+          document.getElementById('presetFormTitle').textContent = 'ADD NEW PRESET';
+          ['presetNameInput', 'presetCalInput', 'presetProInput', 'presetCarbInput', 'presetFatInput'].forEach((id) => {
+            document.getElementById(id).value = '';
+          });
+          saveState();
+          renderPresetsModal();
+          renderDiary();
+          showToast('Preset saved');
+        };
+
+        // Historical Food Log Day Navigation
+        const shiftLogDay = (deltaDays) => {
+          const cur = state.logDate || getTodayStr();
+          const parts = cur.split('-');
+          const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          d.setDate(d.getDate() + deltaDays);
+          const nextIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          if (nextIso > getTodayStr()) {
+            showToast('Already on today');
+            return;
+          }
+          state.logDate = nextIso;
+          saveState();
+          renderDiary();
+        };
+        document.getElementById('prevLogDayBtn').onclick = () => shiftLogDay(-1);
+        document.getElementById('nextLogDayBtn').onclick = () => shiftLogDay(1);
+        document.getElementById('todayLogDayBtn').onclick = () => {
+          state.logDate = getTodayStr();
+          saveState();
+          renderDiary();
+        };
+
+        // Manual food add
+        document.getElementById('addFoodBtn').onclick = () => {
+          addFoodEntry(
+            document.getElementById('foodNameInput').value,
+            document.getElementById('foodCalInput').value,
+            document.getElementById('foodProInput').value,
+            document.getElementById('foodCarbInput').value,
+            document.getElementById('foodFatInput').value,
+            state.selectedMeal
+          );
+          ['foodNameInput', 'foodCalInput', 'foodProInput', 'foodCarbInput', 'foodFatInput'].forEach((id) => {
+            document.getElementById(id).value = '';
+          });
+        };
+
+        // AI Scanner Modals
+        document.getElementById('openAiPhotoBtn').onclick = () => {
+          openModal('aiFoodModal');
+          document.getElementById('foodImageInput').click();
+        };
+        document.getElementById('openAiTextBtn').onclick = () => {
+          openModal('aiFoodModal');
+        };
+        document.getElementById('loadSampleFoodBtn').onclick = () => {
+          populateAiReview('8 oz Grilled Chicken Breast, Rice & Asparagus', 620, 56, 54, 14, 'SAMPLE PLATE LOADED — TRY REFINING BELOW');
+        };
+        document.getElementById('foodImageInput').onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = reader.result;
+            const img = document.getElementById('foodPreviewImg');
+            img.src = dataUrl;
+            img.style.display = 'block';
+            pendingFoodImageBase64 = String(dataUrl).split(',')[1];
+            runAiFoodAnalysis();
+          };
+          reader.readAsDataURL(file);
+        };
+        document.getElementById('runAiFoodBtn').onclick = runAiFoodAnalysis;
+        document.getElementById('confirmAiFoodBtn').onclick = () => {
+          addFoodEntry(
+            document.getElementById('aiRevName').value,
+            document.getElementById('aiRevCal').value,
+            document.getElementById('aiRevPro').value,
+            document.getElementById('aiRevCarb').value,
+            document.getElementById('aiRevFat').value,
+            state.selectedMeal
+          );
+          closeModal('aiFoodModal');
+        };
+
+        // Add Custom Workout Block
+        document.getElementById('addCustomBlockBtn').onclick = () => {
+          const nameInput = document.getElementById('customWorkoutName');
+          const minsInput = document.getElementById('customWorkoutMins');
+          const name = nameInput.value.trim();
+          const mins = Math.max(1, Math.min(240, Number(minsInput.value) || 15));
+          if (!name) {
+            showToast('Enter a workout block name');
+            return;
+          }
+          if (!state.customBlocks) state.customBlocks = {};
+          if (!state.customBlocks[state.selectedDay]) state.customBlocks[state.selectedDay] = [];
+          const id = 'cust_' + Date.now();
+          state.customBlocks[state.selectedDay].push({
+            id,
+            name,
+            peakMin: mins,
+            peakNote: 'Custom block',
+            kcalPerMin: 6.5
+          });
+          state.checkedBlocks[`${state.selectedDay}_${id}`] = true;
+          nameInput.value = '';
+          saveState();
+          renderWorkouts();
+          showToast(`Added ${mins}m ${name}`);
+        };
+
+        // Save & Sync Workouts
+        document.getElementById('saveWorkoutBtn').onclick = () => {
+          const blocks = getDayBlocks(state.selectedDay);
+          let autoBurn = 0;
+          let treadMins = 0;
+          const doneNames = [];
+
+          blocks.forEach((blk) => {
+            if (state.checkedBlocks[`${state.selectedDay}_${blk.id}`]) {
+              const m = getBlockDuration(state.selectedDay, blk);
+              autoBurn += Math.round(m * (blk.kcalPerMin || 6.5) * 1.08);
+              if (blk.id.endsWith('wlk') || blk.name.toLowerCase().includes('treadmill')) treadMins += m;
+              doneNames.push(`${m}m ${blk.name}`);
+            }
+          });
+
+          const overrideBurn = Number(document.getElementById('watchBurnInput').value);
+          const finalBurn = overrideBurn > 0 ? overrideBurn : autoBurn;
+          state.watchActiveBurn = finalBurn;
+          saveState();
+          renderDiary();
+
+          showToast(`Synced ${finalBurn} active kcal`);
+          pushToSheet({
+            type: 'health_sync',
+            activeCalories: finalBurn,
+            workoutStatus: doneNames.join(', ') || 'Rest',
+            treadmillMin: treadMins
+          });
+        };
+
+        // Timeframe pills
+        document.querySelectorAll('#timeframePills .pill').forEach((btn) => {
+          btn.onclick = () => {
+            state.timeframeDays = Number(btn.dataset.tf);
+            saveState();
+            renderBody();
+          };
+        });
+
+        // Fitdays Clipboard Paste Handlers
+        document.getElementById('pasteClipboardBtn').onclick = triggerClipboardImageRead;
+        document.getElementById('modalPasteClipboardBtn').onclick = triggerClipboardImageRead;
+
+        document.addEventListener('paste', (e) => {
+          const bodyViewActive = document.getElementById('view-body').classList.contains('active');
+          const modalOpen = document.getElementById('fitdaysModal').classList.contains('open');
+          if (!bodyViewActive && !modalOpen) return;
+          const items = (e.clipboardData || window.clipboardData)?.items || [];
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf('image') !== -1) {
+              e.preventDefault();
+              handleFitdaysImageBlob(items[i].getAsFile(), 'Clipboard Paste');
+              return;
+            }
+          }
+        });
+
+        document.getElementById('fitdaysImageInput').onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            handleFitdaysImageBlob(file, file.name);
+          }
+        };
+        document.getElementById('saveFitdaysReviewBtn').onclick = () => {
+          const entry = Object.assign({}, window._pendingFitdaysFull || {}, {
+            date: new Date().toISOString().slice(0, 10)
+          });
+          document.querySelectorAll('#fitdaysReviewInputs input').forEach((inp) => {
+            const k = inp.dataset.fdkey;
+            if (k && inp.value !== '') entry[k] = Number(inp.value);
+          });
+          entry.fatMass = +(entry.weight * (entry.bodyFat / 100)).toFixed(1);
+          entry.fatFreeWeight = +(entry.weight - entry.fatMass).toFixed(1);
+
+          const todayStr = entry.date;
+          const idx = state.bodyHistory.findIndex((r) => r.date === todayStr);
+          if (idx >= 0) state.bodyHistory[idx] = entry;
+          else state.bodyHistory.push(entry);
+
+          saveState();
+          renderBody();
+          closeModal('fitdaysModal');
+          showToast('Saved all 18 Fitdays metrics');
+
+          pushToSheet({
+            type: 'health_sync',
+            weight: entry.weight,
+            bodyFat: entry.bodyFat,
+            muscleMass: entry.muscleMass
+          });
+        };
+
+        // Health Info & Settings Modals
+        document.getElementById('openHealthInfoBtn').onclick = () => openModal('healthInfoModal');
+        document.getElementById('openShortcutGuideBtn').onclick = () => openModal('shortcutGuideModal');
+        document.getElementById('copyGasSnippetBtn').onclick = () => {
+          const ta = document.getElementById('gasFitdaysSnippet');
+          ta.select();
+          document.execCommand('copy');
+          showToast('Copied Apps Script snippet');
+        };
+        document.getElementById('openSettingsBtn').onclick = () => {
+          document.getElementById('settingScriptUrl').value = state.settings.scriptUrl || '';
+          document.getElementById('settingGeminiKey').value = state.settings.geminiKey || '';
+          document.getElementById('settingCalTarget').value = state.settings.calTarget;
+          document.getElementById('settingProTarget').value = state.settings.proTarget;
+          document.getElementById('settingCarbTarget').value = state.settings.carbTarget;
+          document.getElementById('settingFatTarget').value = state.settings.fatTarget;
+          openModal('settingsModal');
+        };
+
+        document.getElementById('saveSettingsBtn').onclick = async () => {
+          state.settings.scriptUrl = document.getElementById('settingScriptUrl').value.trim();
+          state.settings.geminiKey = document.getElementById('settingGeminiKey').value.trim();
+          state.settings.calTarget = Number(document.getElementById('settingCalTarget').value) || 2500;
+          state.settings.proTarget = Number(document.getElementById('settingProTarget').value) || 200;
+          state.settings.carbTarget = Number(document.getElementById('settingCarbTarget').value) || 250;
+          state.settings.fatTarget = Number(document.getElementById('settingFatTarget').value) || 78;
+          saveState();
+          renderDiary();
+          closeModal('settingsModal');
+
+          if (state.settings.scriptUrl) {
+            updateSyncBadge('busy', 'Testing...');
+            try {
+              const res = await fetch(state.settings.scriptUrl);
+              const json = await res.json();
+              if (json && json.status === 'ok') {
+                updateSyncBadge('ok', 'Connected');
+                showToast('Connected to Google Sheet!');
+              } else {
+                updateSyncBadge('ok', 'URL Saved');
+                showToast('Settings saved');
+              }
+            } catch (e) {
+              updateSyncBadge('ok', 'URL Saved');
+              showToast('Settings saved');
+            }
+          } else {
+            updateSyncBadge('', 'Local Mode');
+            showToast('Settings saved locally');
+          }
+        };
+
+        renderDiary();
+        renderWorkouts();
+        renderBody();
+        checkIncomingSharePayload();
+      }
+
+      async function checkIncomingSharePayload() {
+        const hash = window.location.hash || '';
+        const search = window.location.search || '';
+        if (hash.includes('fitdays_sync=1') || search.includes('fitdays_sync=1')) {
+          // Switch straight to Body tab and pull latest parsed Fitdays JSON from Apps Script
+          document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'body'));
+          document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+          document.getElementById('view-body').classList.add('active');
+          history.replaceState(null, '', window.location.pathname);
+
+          const url = (state.settings.scriptUrl || '').trim();
+          if (!url) {
+            showToast('Fitdays share received — link Apps Script URL in Settings');
+            return;
+          }
+          updateSyncBadge('busy', 'Importing Fitdays...');
+          try {
+            const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=latest_fitdays');
+            const json = await res.json();
+            if (json && json.fitdays && json.fitdays.weight) {
+              const entry = Object.assign({ date: getTodayStr() }, json.fitdays);
+              const idx = state.bodyHistory.findIndex((r) => r.date === entry.date);
+              if (idx >= 0) state.bodyHistory[idx] = Object.assign({}, state.bodyHistory[idx], entry);
+              else state.bodyHistory.push(entry);
+              saveState();
+              renderBody();
+              updateSyncBadge('ok', 'Fitdays Synced');
+              showToast(`Imported ${entry.weight} lb & all 18 Fitdays metrics!`);
+            } else {
+              updateSyncBadge('ok', 'Synced');
+              showToast('Opened Body tab — ready for latest metrics');
+            }
+          } catch (e) {
+            updateSyncBadge('', 'Sync Queued');
+          }
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

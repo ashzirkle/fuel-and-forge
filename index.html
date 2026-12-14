@@ -2069,33 +2069,60 @@
             populateAiReview(promptText || 'Scanned Meal / Nutrition Label', 480, 38, 42, 16, 'PHOTO CAPTURED — CONFIRM OR EDIT ESTIMATES BELOW');
           } else if (promptText) {
             const lower = promptText.toLowerCase();
-            if (lower.includes('egg')) populateAiReview(promptText, 280, 24, 2, 20, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
-            else if (lower.includes('steak') || lower.includes('ribeye')) populateAiReview(promptText, 680, 54, 0, 50, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
-            else if (lower.includes('shake') || lower.includes('protein')) populateAiReview(promptText, 240, 48, 5, 3, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
-            else populateAiReview(promptText, 450, 35, 40, 15, 'ESTIMATED FROM DESCRIPTION — CONFIRM BELOW');
-          } else {
-            showToast('Take a photo or describe the food first');
+            if (lower.includes('ribeye') || lower.includes('steak')) populateAiReview(promptText, 680, 58, 0, 48, 'OFFLINE ESTIMATE — EDIT OR CONFIRM');
+            else if (lower.includes('salmon')) populateAiReview(promptText, 520, 46, 4, 34, 'OFFLINE ESTIMATE — EDIT OR CONFIRM');
+            else if (lower.includes('chicken')) populateAiReview(promptText, 440, 52, 24, 12, 'OFFLINE ESTIMATE — EDIT OR CONFIRM');
+            else if (lower.includes('egg')) populateAiReview(promptText, 290, 24, 4, 19, 'OFFLINE ESTIMATE — EDIT OR CONFIRM');
+            else if (lower.includes('shake') || lower.includes('protein')) populateAiReview(promptText, 240, 48, 5, 2, 'OFFLINE ESTIMATE — EDIT OR CONFIRM');
+            else populateAiReview(promptText, 380, 28, 34, 14, 'OFFLINE ESTIMATE — ENTER API KEY IN SETTINGS FOR LIVE AI');
           }
+          document.getElementById('aiFoodPromptInput').value = '';
           return;
         }
 
         statusEl.textContent = 'ANALYZING WITH GEMINI...';
         try {
           const parts = [];
-          const instruction = curCal > 0 && promptText
-            ? `Current food item: "${curName}" (${curCal} kcal, ${curPro}g protein, ${curCarb}g carbs, ${curFat}g fat). User adjustment/note: "${promptText}". Recalculate accurately and respond ONLY with valid JSON: {"name":"...","cal":0,"pro":0,"carb":0,"fat":0}.`
-            : `Estimate calories and macros (protein, carbs, fat in grams) for this food/nutrition label. Note: "${promptText || 'Analyze image'}". Respond ONLY with valid JSON: {"name":"...","cal":0,"pro":0,"carb":0,"fat":0}.`;
+          let instruction = 'Estimate the nutrition facts for this food as JSON: {"name": string, "cal": number, "pro": number, "carb": number, "fat": number}. ';
+          if (curName && curCal > 0 && promptText) {
+            instruction += `Current estimate is "${curName}" (${curCal} kcal, ${curPro}g protein, ${curCarb}g carbs, ${curFat}g fat). Apply this user adjustment: "${promptText}".`;
+          } else if (promptText) {
+            instruction += `Food description: "${promptText}".`;
+          } else {
+            instruction += 'Analyze the food or nutrition label shown in the image.';
+          }
           parts.push({ text: instruction });
           if (pendingFoodImageBase64) {
             parts.push({ inlineData: { mimeType: 'image/jpeg', data: pendingFoodImageBase64 } });
           }
 
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts }] })
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: 'OBJECT',
+                  properties: {
+                    name: { type: 'STRING' },
+                    cal: { type: 'NUMBER' },
+                    pro: { type: 'NUMBER' },
+                    carb: { type: 'NUMBER' },
+                    fat: { type: 'NUMBER' }
+                  },
+                  required: ['name', 'cal', 'pro', 'carb', 'fat']
+                }
+              }
+            })
           });
           const data = await res.json();
+          if (!res.ok || data.error) {
+            const errMsg = data?.error?.message || `HTTP ${res.status}`;
+            statusEl.textContent = `API ERROR: ${errMsg.slice(0, 45).toUpperCase()}`;
+            return;
+          }
           const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           const jsonMatch = rawText.match(/\{[\s\S]*\}/);
           if (jsonMatch) {
@@ -2169,39 +2196,35 @@
           const dataUrl = reader.result;
           pendingFitdaysImageBase64 = String(dataUrl).split(',')[1];
 
-          const inlineBox = document.getElementById('clipboardInlineStatus');
+          const inlineStatus = document.getElementById('clipboardInlineStatus');
           const inlineThumb = document.getElementById('clipboardInlineThumb');
-          const inlineText = document.getElementById('clipboardStatusText');
+          const statusText = document.getElementById('clipboardStatusText');
           const pasteLbl = document.getElementById('pasteBtnLabel');
-          if (inlineBox && inlineThumb && inlineText) {
+          if (inlineStatus && inlineThumb && statusText) {
             inlineThumb.src = dataUrl;
-            inlineText.textContent = `✓ Image received (${sourceLabel})`;
-            inlineBox.style.display = 'flex';
+            statusText.textContent = `Loaded from ${sourceLabel || 'Clipboard'} — reviewing metrics...`;
+            inlineStatus.style.display = 'flex';
           }
-          if (pasteLbl) {
-            pasteLbl.textContent = '✓ Report Image Pasted — Tap to Re-Paste';
-          }
+          if (pasteLbl) pasteLbl.textContent = 'Paste Another Fitdays Report Image';
 
+          openModal('fitdaysModal');
           const prevImg = document.getElementById('fitdaysPreviewImg');
           prevImg.src = dataUrl;
           prevImg.style.display = 'block';
 
           const baseSample = applySampleFitdaysReport();
-          openModal('fitdaysModal');
-
-          const statusEl = document.getElementById('fitdaysParseStatus');
           const apiKey = (state.settings.geminiKey || '').trim();
+          const statusEl = document.getElementById('fitdaysParseStatus');
+
           if (!apiKey) {
-            statusEl.textContent = `Loaded pasted image (${sourceLabel}) — verify or adjust values below (add Gemini API key in Settings for automatic OCR).`;
+            statusEl.textContent = `Report pasted from ${sourceLabel || 'Clipboard'}! Verify or adjust your 18 metrics below (add Gemini Key in Settings for automatic OCR).`;
             return;
           }
 
-          statusEl.textContent = 'Reading all 18 Fitdays metrics & body segments with Gemini Vision...';
+          statusEl.textContent = 'Reading all 18 Fitdays metrics via Gemini Vision...';
           try {
-            const prompt = `Extract all 18 measurement values from this Fitdays smart scale report screenshot.
-Return ONLY valid JSON with these exact keys:
-{"weight":0,"bmi":0,"bodyFat":0,"fatMass":0,"muscleRate":0,"muscleMass":0,"skeletalMuscle":0,"boneMass":0,"proteinPct":0,"proteinMass":0,"bodyWater":0,"waterWeight":0,"subcutFat":0,"visceralFat":0,"bodyAge":0,"bmr":0,"fatFreeWeight":0,"idealWeight":0}`;
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            const prompt = `Extract all 18 measurement values from this Fitdays smart scale report screenshot.`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -2210,10 +2233,41 @@ Return ONLY valid JSON with these exact keys:
                     { text: prompt },
                     { inlineData: { mimeType: blob.type || 'image/png', data: pendingFitdaysImageBase64 } }
                   ]
-                }]
+                }],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  responseSchema: {
+                    type: 'OBJECT',
+                    properties: {
+                      weight: { type: 'NUMBER' },
+                      bmi: { type: 'NUMBER' },
+                      bodyFat: { type: 'NUMBER' },
+                      fatMass: { type: 'NUMBER' },
+                      muscleRate: { type: 'NUMBER' },
+                      muscleMass: { type: 'NUMBER' },
+                      skeletalMuscle: { type: 'NUMBER' },
+                      boneMass: { type: 'NUMBER' },
+                      proteinPct: { type: 'NUMBER' },
+                      proteinMass: { type: 'NUMBER' },
+                      bodyWater: { type: 'NUMBER' },
+                      waterWeight: { type: 'NUMBER' },
+                      subcutFat: { type: 'NUMBER' },
+                      visceralFat: { type: 'NUMBER' },
+                      bodyAge: { type: 'NUMBER' },
+                      bmr: { type: 'NUMBER' },
+                      fatFreeWeight: { type: 'NUMBER' },
+                      idealWeight: { type: 'NUMBER' }
+                    }
+                  }
+                }
               })
             });
             const data = await res.json();
+            if (!res.ok || data.error) {
+              const errMsg = data?.error?.message || `HTTP ${res.status}`;
+              statusEl.textContent = `Gemini API error (${errMsg}) — edit values manually below.`;
+              return;
+            }
             const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
             const jsonMatch = rawText.match(/\{[\s\S]*\}/);
             if (jsonMatch) {

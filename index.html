@@ -1123,7 +1123,7 @@
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIOS) {
         showToast('Running Sync Fuel & Forge shortcut...', 'Apple Health');
-        window.location.href = 'shortcuts://run-shortcut?name=Sync%20Fuel%20%26%20Forge';
+        window.location.href = 'shortcuts://run-shortcut?name=Sync%20Fuel%20%26%20Forge&input=text&text=return';
       } else {
         pullFromSheet(false);
       }

@@ -115,9 +115,14 @@
               <span class="text-sky-900 font-semibold">Daily Target</span>
               <span id="calGoalSummaryVal" class="font-extrabold text-sky-700">2,500 kcal</span>
             </div>
-            <div class="flex items-center justify-between text-xs bg-amber-50/80 px-3 py-2.5 rounded-xl border border-amber-100/80">
+            <div class="flex items-center justify-between text-xs bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-100/80">
               <span class="text-amber-900 font-medium">Exercise Burn <span class="text-[10px] text-amber-700/80">(info)</span></span>
-              <span id="calExerciseBurnVal" class="font-bold text-amber-800">0 kcal</span>
+              <div class="flex items-center gap-1.5">
+                <span id="calExerciseBurnVal" class="font-bold text-amber-800">0 kcal</span>
+                <button id="refreshExerciseBurnBtn" type="button" title="Sync Apple Health & Refresh Burn" class="px-1.5 py-0.5 rounded-lg bg-amber-200/70 hover:bg-amber-300/80 text-amber-950 font-extrabold text-[11px] leading-none transition active:scale-90">
+                  ↻
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -990,10 +995,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     // ==================== TOAST & CLOUD SYNC ====================
@@ -1113,6 +1118,17 @@
       });
     }
 
+    function triggerExerciseBurnSync() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        showToast('Running Sync Fuel & Forge shortcut...', 'Apple Health');
+        window.location.href = 'shortcuts://run-shortcut?name=Sync%20Fuel%20%26%20Forge';
+      } else {
+        pullFromSheet(false);
+      }
+    }
+
     // ==================== WORKOUT SCHEDULE & BLOCK HELPERS ====================
     function getAllBlocksForDay(dayKey) {
       const base = (WORKOUT_SCHEDULE[dayKey]?.blocks || []).map(b => ({ ...b }));
@@ -1187,7 +1203,7 @@
 
       document.getElementById('calConsumedVal').textContent = `${totals.cal.toLocaleString()} kcal`;
       document.getElementById('calGoalSummaryVal').textContent = `${goal.toLocaleString()} kcal`;
-      document.getElementById('calExerciseBurnVal').textContent = `${burnInfo.burn.toLocaleString()} kcal`;
+      document.getElementById('calExerciseBurnVal').textContent = `${Math.round(burnInfo.burn).toLocaleString()} kcal`;
       document.getElementById('calRemainingVal').textContent = Math.abs(remaining).toLocaleString();
       document.getElementById('calRemainingLabel').textContent = remaining >= 0 ? 'Remaining' : 'Over Goal';
 
@@ -2112,8 +2128,9 @@ Return ONLY JSON: {"headline": string, "body": string, "chips": [string, string,
         btn.onclick = () => switchTab(btn.dataset.tab);
       });
 
-      // Manual Refresh / Sync Pill
+      // Manual Refresh / Sync Pill & Exercise Burn Refresh
       document.getElementById('syncStatusBtn').onclick = () => pullFromSheet(false);
+      document.getElementById('refreshExerciseBurnBtn').onclick = () => triggerExerciseBurnSync();
 
       // Settings Modal
       document.getElementById('openSettingsBtn').onclick = () => {
